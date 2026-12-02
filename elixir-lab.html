@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dr. Cranium's Elixir Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..800&family=Nunito+Sans:wght@400;700;800;900&display=swap">
+<link rel="stylesheet" href="candy.css">
+<style>
+  /* Chapter 10, just for fun: Dr. Cranium's elixir turns to chocolate, and so does the spoon.
+     Same wiring as Fruit Piano: six foods on Left, Up, Right, Down, Space, Click, player wears the Earth strap.
+     Steps: Brew (each food adds an ingredient) > Stir > Give it to John > Name the disease > Certificate. */
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{margin:0;font-family:var(--sans);overflow:hidden;user-select:none;-webkit-user-select:none}
+
+  #viewport{position:fixed;inset:0;overflow:hidden}
+  #stage{width:1280px;height:720px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;
+         background:var(--paper);border:var(--stroke);border-radius:24px}
+
+  /* ---------- top bar ---------- */
+  #brand{position:absolute;top:20px;left:26px;font:800 30px var(--serif);color:var(--mint-deep);display:flex;align-items:center;gap:10px}
+  #brand svg{width:34px;height:40px}
+  #steps{position:absolute;top:18px;left:50%;transform:translateX(-30%);display:flex;gap:6px;padding:5px;
+         background:var(--paper2);border:var(--stroke);border-radius:999px}
+  #steps span{font:900 16px var(--sans);color:var(--ink-soft);border-radius:999px;padding:8px 14px}
+  #steps span.on{background:var(--mint);color:var(--ink);box-shadow:inset 0 -3px 0 var(--mint-deep)}
+  #steps span.done{color:var(--mint-deep)}
+  #corner{position:absolute;top:16px;right:18px;display:flex;gap:8px;z-index:6}
+  #corner a,#corner button{width:46px;height:46px;border-radius:14px;border:var(--stroke);background:var(--card);box-shadow:var(--pop-sm);
+                 color:var(--ink);font:900 20px var(--sans);cursor:pointer;display:grid;place-items:center;text-decoration:none;padding:0}
+  #corner a{width:auto;padding:0 14px;font-size:16px}
+  #corner button.on{background:var(--lemon)}
+  #corner a:active,#corner button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+
+  /* ---------- flask (left) ---------- */
+  #flaskBox{position:absolute;left:34px;top:80px;width:380px;height:420px}
+  #flask{position:absolute;left:40px;top:0;width:300px;height:380px;overflow:visible}
+  #flaskLabel{position:absolute;left:0;right:0;bottom:0;text-align:center;font:800 22px var(--serif);color:var(--ink)}
+  #liqRect,#liqWave{transition:fill .5s}
+  #wave{animation:wave 2.4s linear infinite}
+  .bubble{animation:rise 2.6s ease-in infinite;opacity:0}
+  #rod{transform-box:view-box;transform-origin:150px 0;transition:transform .18s}
+  .fword{position:absolute;font:900 46px var(--sans);pointer-events:none;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;white-space:nowrap}
+
+  /* ---------- right side panels ---------- */
+  #right{position:absolute;left:440px;right:34px;top:84px;height:416px}
+  .panel{position:absolute;inset:0;text-align:center}
+  .big{font:800 54px/1.05 var(--serif);color:var(--choc);margin-top:12px}
+  .sub{font-weight:800;font-size:23px;color:var(--ink-soft);margin-top:10px;line-height:1.3}
+  .btns{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:14px}
+  .stat{display:inline-block;font:900 22px var(--sans);background:var(--card);border:var(--stroke);border-radius:999px;padding:8px 20px;box-shadow:var(--pop-sm);margin-top:18px}
+  .stat b{color:var(--mint-deep);font-size:26px}
+  #recipe{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px auto 0;max-width:720px;min-height:100px;align-content:flex-start}
+  .ing{font:900 18px var(--sans);background:var(--c-soft);border:3px solid var(--ink);border-radius:999px;padding:6px 14px 6px 8px;display:flex;align-items:center;gap:8px}
+  .ing i{width:20px;height:20px;border-radius:50%;background:var(--liq);border:2px solid var(--ink)}
+  .ing b{color:var(--c-deep)}
+
+  #stirDots{display:flex;justify-content:center;gap:14px;margin-top:34px}
+  #stirDots span{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:var(--card);transition:background .2s, transform .2s}
+  #stirDots span.on{background:var(--mint);transform:scale(1.15)}
+
+  #scene{display:block;width:691px;height:300px;margin:0 auto;overflow:visible}
+  #spoon{transform-box:fill-box;transform-origin:center}
+  .piece{transform-box:fill-box;transform-origin:center}
+  #spoonCap{font:800 30px/1.15 var(--serif);color:var(--choc);margin-top:4px;min-height:40px}
+  #bubble{transition:opacity .25s}
+
+  #reels{display:flex;justify-content:center;gap:16px;margin-top:30px}
+  .reel{width:236px;height:104px;border:var(--stroke);border-radius:18px;background:var(--card);box-shadow:var(--pop);display:grid;place-items:center;
+        font:800 34px var(--serif);color:var(--ink);overflow:hidden;position:relative}
+  .reel.spin{color:var(--ink-soft)}
+  .reel.spin::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 0, rgba(255,255,255,.0) 40%, rgba(255,255,255,.7));}
+  .reel.stopped{background:var(--lemon-soft);animation:pop .3s ease-out}
+  .reel.next{box-shadow:0 6px 0 var(--ink), 0 0 0 6px var(--mint)}
+  #nameOut{font:800 50px/1.1 var(--serif);color:var(--mint-deep);margin-top:26px;min-height:56px}
+
+  #cert{position:relative;margin:0 auto;width:760px;height:340px;padding:18px 34px;text-align:left;background:#FFFDF7;
+        border:var(--stroke);border-radius:14px;box-shadow:var(--pop), inset 0 0 0 8px var(--paper), inset 0 0 0 10px var(--mint-deep)}
+  #cert h3{margin:4px 0 10px;text-align:center;font:800 32px var(--serif);color:var(--mint-deep)}
+  #cert .row{display:flex;gap:12px;align-items:baseline;font-size:20px;font-weight:700;margin:7px 0;line-height:1.35}
+  #cert .row > b{flex:0 0 150px;font-weight:900;color:var(--ink-soft);text-transform:uppercase;font-size:15px;letter-spacing:1px}
+  #cert .row > span{flex:1}
+  #certDisease{font:800 30px var(--serif);color:var(--choc)}
+  #patient{font:800 24px var(--serif);color:var(--ink);border:0;border-bottom:3px dashed var(--line);background:transparent;width:360px;padding:0 4px;outline:none}
+  #patient:focus{border-bottom-color:var(--mint-deep)}
+  #stamp{position:absolute;right:30px;bottom:26px;transform:rotate(-12deg);font:900 22px/1.05 var(--sans);color:var(--bad);border:4px solid var(--bad);
+         border-radius:10px;padding:6px 12px;text-align:center;opacity:.9;background:rgba(255,255,255,.6)}
+  #sig{position:absolute;left:34px;bottom:16px;font:italic 700 22px var(--serif);color:var(--ink-soft)}
+  #sig small{display:block;font:900 12px var(--sans);letter-spacing:1px;text-transform:uppercase;font-style:normal}
+
+  /* ---------- food / ingredient tiles ---------- */
+  #keys{position:absolute;left:0;right:0;top:514px;height:190px;display:flex;justify-content:center;gap:18px}
+  .key{position:relative;width:186px;height:180px;border:var(--stroke);border-radius:22px;background:var(--c-soft);box-shadow:var(--pop);
+       cursor:pointer;touch-action:none;transition:transform .08s, box-shadow .08s, background .08s;overflow:hidden}
+  .key .plate{position:absolute;top:10px;left:12px;width:64px;height:64px;border-radius:50%;background:var(--card);border:3px solid var(--ink);display:grid;place-items:center}
+  .key .plate svg{width:46px;height:46px}
+  .key .drop{position:absolute;top:16px;right:16px;width:52px;height:52px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--liq);border:3px solid var(--ink)}
+  .key .name{position:absolute;left:4px;right:4px;top:84px;text-align:center;font:800 21px/1.05 var(--serif);color:var(--c-deep);white-space:nowrap;letter-spacing:-.3px}
+  .key .food{position:absolute;left:0;right:0;top:111px;text-align:center;font:800 14px var(--sans);color:var(--ink-soft)}
+  .key .pad{position:absolute;left:12px;right:12px;bottom:10px;font:900 15px var(--sans);color:var(--c-deep);text-align:center;
+            background:var(--card);border:2px solid var(--c-deep);border-radius:999px;padding:4px 0}
+  .key.down{background:var(--c);transform:translateY(6px);box-shadow:0 0 0 var(--ink)}
+  .key.down .name{color:var(--ink)}
+  .key .swap{position:absolute;top:8px;right:8px;font:900 13px var(--sans);background:var(--lemon);border:2px solid var(--ink);
+             border-radius:999px;padding:5px 9px;cursor:pointer;color:var(--ink);display:none;z-index:2}
+  #stage.setup .key .swap{display:block}
+  #keys.idle .key{opacity:.55}
+  #setupBar{position:absolute;left:40px;right:40px;top:84px;padding:14px 20px;font-weight:800;font-size:20px;background:var(--lemon-soft);
+            border:var(--stroke);border-radius:var(--radius);text-align:center;z-index:4}
+  /* teacher's tell for the secret fake-out: hollow = normal, solid = armed */
+  #tell{position:absolute;right:8px;bottom:8px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line)}
+  #tell.on{background:var(--ink-soft);border-color:var(--ink-soft)}
+
+  /* ---------- help ---------- */
+  .over{position:fixed;inset:0;z-index:40;background:rgba(59,33,22,.45);display:grid;place-items:center;padding:16px}
+  #helpCard{max-width:720px;width:100%;max-height:90vh;overflow:auto;padding:24px 30px;font-size:18px;line-height:1.45}
+  #helpCard h2{font:800 32px var(--serif);margin:0 0 8px;color:var(--mint-deep)}
+  #helpCard h3{font:800 21px var(--serif);margin:16px 0 4px}
+  #helpCard ul{margin:4px 0;padding-left:22px}
+  #helpCard kbd{font:900 15px var(--sans);background:var(--paper2);border:2px solid var(--ink);border-radius:6px;padding:1px 6px}
+  #helpCard .close{margin-top:16px}
+  #focusNag{position:fixed;inset:0;z-index:60;background:rgba(255,247,236,.82);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #focusNag div{background:var(--lemon);color:var(--ink);font:900 28px var(--sans);padding:22px 34px;border-radius:18px;border:var(--stroke);box-shadow:var(--pop);text-align:center}
+
+  @keyframes wave{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+  @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-280px);opacity:0}}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes wobble{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+  .popin{animation:pop .35s ease-out}
+  .wob{animation:wobble .3s}
+</style>
+</head>
+<body class="candy-bg theme-mint">
+<div id="viewport"><div id="stage">
+  <div id="brand">
+    <svg viewBox="0 0 34 40" aria-hidden="true"><path d="M12 3H22V14L31 32C33 36 31 38 27 38H7C3 38 1 36 3 32L12 14Z" fill="#FFF7EC" stroke="#3B2116" stroke-width="2.4" stroke-linejoin="round"/><path d="M7 25H27L30 32C31 35 29 36 27 36H7C5 36 3 35 4 32Z" fill="#7FA33A"/><path d="M10 3H24" stroke="#3B2116" stroke-width="3" stroke-linecap="round"/></svg>
+    Dr. Cranium's Elixir Lab
+  </div>
+  <div id="steps">
+    <span data-s="brew">1 Brew</span><span data-s="stir">2 Stir</span><span data-s="spoon">3 Give it to John</span><span data-s="name">4 Name it</span>
+  </div>
+  <div id="corner">
+    <a href="index.html" title="Back to all the games">← Home</a>
+    <button id="btnSetup" title="Set up your food">⚙</button>
+    <button id="btnHelp" title="Help">?</button>
+    <button id="btnFull" title="Fullscreen">⛶</button>
+  </div>
+
+  <!-- the flask -->
+  <div id="flaskBox">
+    <svg id="flask" viewBox="0 0 300 380" aria-hidden="true">
+      <defs>
+        <clipPath id="fclip"><path d="M122 22 L122 156 A108 108 0 1 0 178 156 L178 22 Z"/></clipPath>
+      </defs>
+      <path d="M120 20 L120 154 A110 110 0 1 0 180 154 L180 20 Z" fill="#FFFFFF"/>
+      <g clip-path="url(#fclip)">
+        <g id="liq" transform="translate(0,380)">
+          <path id="wave" d="M-100 0 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V30 H-100 Z" fill="#7FA33A"/>
+          <rect id="liqRect" x="-10" y="6" width="320" height="400" fill="#7FA33A"/>
+          <g fill="#fff" fill-opacity=".55" stroke="#fff" stroke-opacity=".8">
+            <circle class="bubble" cx="110" cy="300" r="7" style="animation-delay:0s"/>
+            <circle class="bubble" cx="160" cy="320" r="5" style="animation-delay:.6s"/>
+            <circle class="bubble" cx="190" cy="290" r="8" style="animation-delay:1.2s"/>
+            <circle class="bubble" cx="135" cy="330" r="4" style="animation-delay:1.7s"/>
+            <circle class="bubble" cx="80"  cy="320" r="6" style="animation-delay:2.1s"/>
+            <circle class="bubble" cx="215" cy="330" r="5" style="animation-delay:.3s"/>
+          </g>
+          <g id="glints" fill="#FFB347" opacity="0">
+            <circle cx="100" cy="40" r="4"/><circle cx="170" cy="70" r="3"/><circle cx="210" cy="30" r="4"/><circle cx="130" cy="100" r="3"/><circle cx="70" cy="90" r="3"/>
+          </g>
+        </g>
+      </g>
+      <line id="rod" x1="150" y1="-30" x2="150" y2="300" stroke="#9FD6E8" stroke-width="9" stroke-linecap="round" opacity="0"/>
+      <path d="M120 20 L120 154 A110 110 0 1 0 180 154 L180 20" fill="none" stroke="#3B2116" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M95 250 Q92 205 118 178" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+      <rect x="108" y="10" width="84" height="16" rx="7" fill="#FFFFFF" stroke="#3B2116" stroke-width="5"/>
+    </svg>
+    <div id="flaskLabel">Scoops: <span id="scoops">0</span> / 10</div>
+  </div>
+
+  <div id="right">
+    <!-- 1 brew -->
+    <section class="panel" id="pBrew">
+      <div class="big">Brew the elixir!</div>
+      <div class="sub">Dr. Cranium's medicine is oily, greenish and yellowish.<br>Touch a food to add a scoop.</div>
+      <div id="recipe"></div>
+      <div class="btns"><button class="candy-btn" id="btnToStir" disabled>Time to stir</button></div>
+    </section>
+
+    <!-- 2 stir -->
+    <section class="panel" id="pStir" hidden>
+      <div class="big" id="stirBig">Stir it up!</div>
+      <div class="sub" id="stirSub">Touch any food to stir.</div>
+      <div id="stirDots"></div>
+      <div class="btns"><button class="candy-btn" id="btnGive" hidden>Give it to John</button></div>
+    </section>
+
+    <!-- 3 spoon -->
+    <section class="panel" id="pSpoon" hidden>
+      <svg id="scene" viewBox="0 0 760 330" aria-hidden="true">
+        <!-- white tile floor -->
+        <rect x="0" y="292" width="760" height="38" fill="#FFFFFF" stroke="#3B2116" stroke-width="3"/>
+        <g stroke="#EBD9C3" stroke-width="2"><path d="M60 292V330M140 292V330M220 292V330M300 292V330M380 292V330M460 292V330M540 292V330M620 292V330M700 292V330M0 311H760"/></g>
+        <!-- John -->
+        <g id="john">
+          <rect x="530" y="230" width="150" height="62" rx="30" fill="#4D8DF7" stroke="#3B2116" stroke-width="4"/>
+          <circle cx="605" cy="140" r="92" fill="#FFD9B8" stroke="#3B2116" stroke-width="4"/>
+          <path d="M515 128 C520 60 580 38 625 46 C665 52 700 80 697 128 C680 96 650 84 620 92 C590 70 545 88 515 128Z" fill="#8B5534" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="572" cy="128" r="9" fill="#3B2116"/><circle cx="638" cy="128" r="9" fill="#3B2116"/>
+          <path d="M558 108 Q572 100 584 108M626 108 Q640 100 652 108" stroke="#3B2116" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- chocolate streaks from the party -->
+          <path d="M540 160 q8 -6 16 2 q4 14 -6 18 q-12 -2 -10 -20z" fill="#8B5534" opacity=".85"/>
+          <path d="M660 168 q10 -4 14 6 q-2 12 -12 10 q-8 -6 -2 -16z" fill="#8B5534" opacity=".85"/>
+          <ellipse id="cheekL" cx="556" cy="158" rx="16" ry="9" fill="#FF5C7A" opacity="0"/>
+          <ellipse id="cheekR" cx="654" cy="158" rx="16" ry="9" fill="#FF5C7A" opacity="0"/>
+          <ellipse id="mouth" cx="605" cy="186" rx="22" ry="20" fill="#7A2E2E" stroke="#3B2116" stroke-width="4"/>
+          <path id="mouthShut" d="M584 186 Q605 196 626 186" stroke="#3B2116" stroke-width="5" fill="none" stroke-linecap="round" opacity="0"/>
+        </g>
+        <!-- speech bubble -->
+        <g id="bubble" opacity="0">
+          <path d="M392 20 H560 Q574 20 574 34 V74 Q574 88 560 88 H500 L520 112 L470 88 H392 Q378 88 378 74 V34 Q378 20 392 20Z" fill="#FFFFFF" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>
+          <text id="bubbleTxt" x="476" y="64" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="28" fill="#3B2116">Must I?</text>
+        </g>
+        <!-- spoon (bowl on the right, toward John) -->
+        <g id="spoon">
+          <g class="piece" id="pcHandleA"><rect x="40" y="178" width="110" height="16" rx="8" fill="#C9D0D6" stroke="#3B2116" stroke-width="3"/></g>
+          <g class="piece" id="pcHandleB"><rect x="146" y="180" width="100" height="13" rx="6" fill="#C9D0D6" stroke="#3B2116" stroke-width="3"/></g>
+          <g class="piece" id="pcBowl">
+            <ellipse cx="290" cy="186" rx="50" ry="26" fill="#C9D0D6" stroke="#3B2116" stroke-width="3"/>
+            <ellipse id="spoonLiq" cx="292" cy="182" rx="38" ry="15" fill="#7FA33A"/>
+          </g>
+        </g>
+        <g id="drops"></g>
+      </svg>
+      <div id="spoonCap"></div>
+      <div class="btns"><button class="candy-btn" id="btnToName" hidden>Name the disease</button></div>
+    </section>
+
+    <!-- 4 name -->
+    <section class="panel" id="pName" hidden>
+      <div class="big">Name the disease!</div>
+      <div class="sub">Dr. Cranium called it "Cranium's disease." We can do better.<br><span id="reelHint">Touch a food to stop each wheel.</span></div>
+      <div id="reels"><div class="reel"></div><div class="reel"></div><div class="reel"></div></div>
+      <div id="nameOut"></div>
+      <div class="btns">
+        <button class="candy-btn ghost" id="btnRespin" hidden>Spin again</button>
+        <button class="candy-btn" id="btnCert" hidden>Make it official</button>
+      </div>
+    </section>
+
+    <!-- 5 certificate -->
+    <section class="panel" id="pCert" hidden>
+      <div id="cert">
+        <h3>Official Diagnosis</h3>
+        <div class="row"><b>Patient</b><span><input id="patient" value="John Midas" maxlength="28" aria-label="Patient name" spellcheck="false"></span></div>
+        <div class="row"><b>Disease</b><span id="certDisease"></span></div>
+        <div class="row"><b>Symptoms</b><span>Everything this patient eats or drinks turns to chocolate.</span></div>
+        <div class="row"><b>Elixir recipe</b><span id="certMed" style="font-size:18px;padding-right:10px"></span></div>
+        <div id="sig">Dr. Cranium<small>"I've never seen anything like it!"</small></div>
+        <div id="stamp">IT TURNED<br>TO CHOCOLATE</div>
+      </div>
+      <div class="btns" style="bottom:-6px">
+        <button class="candy-btn ghost" id="btnRead">Read it out loud</button>
+        <button class="candy-btn" id="btnAgain">Brew again</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="setupBar" hidden>Setup: touch each real food to test it. Tap <b>Change food</b> so the screen matches your table. Press ⚙ when done.</div>
+
+  <div id="keys"></div>
+  <div id="tell"></div>
+</div></div>
+
+<div class="over" id="help" hidden><div class="candy-card" id="helpCard">
+  <h2>Dr. Cranium's Elixir Lab</h2>
+  <h3>Wiring (same as Fruit Piano)</h3>
+  <ul>
+    <li><b>Earth</b> goes to the player (the grounding wrist strap).</li>
+    <li>6 clips go to the food: <b>Left, Up, Right, Down, Space, Click</b>. Each food is one gross ingredient.</li>
+    <li>The food pictures come from the Fruit Piano ⚙ setup on this computer. Press ⚙ here to change them.</li>
+    <li><b>Click food:</b> park the mouse pointer anywhere except on a button or the Home link.</li>
+  </ul>
+  <h3>How it goes</h3>
+  <ul>
+    <li><b>1 Brew:</b> pass the strap around. Each touch adds a scoop. 10 scoops fills the flask.</li>
+    <li><b>2 Stir:</b> 8 touches stirs it.</li>
+    <li><b>3 Give it to John:</b> watch what happens (it's Chapter 10, so you know).</li>
+    <li><b>4 Name it:</b> each touch stops a word wheel. Then make it official. Click the patient's name on the certificate to type a student's name.</li>
+  </ul>
+  <h3>Teacher keys</h3>
+  <ul>
+    <li><kbd>Enter</kbd> go to the next step</li>
+    <li><kbd>1</kbd>–<kbd>6</kbd> touch a food from the keyboard</li>
+    <li><kbd>T</kbd> secret fake-out: next time John takes the spoon, the elixir looks like it's working... then turns to chocolate anyway. Tiny dot bottom-right: solid = armed.</li>
+    <li><kbd>R</kbd> read the certificate out loud</li>
+  </ul>
+  <button class="candy-btn close" id="btnHelpClose">Got it</button>
+</div></div>
+<div id="focusNag" hidden><div>Click anywhere so the food works</div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="fruit-apple">
+      <path d="M20 12 Q21 5 25 3" fill="none" stroke="#5A3420" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 9 Q30 2 34 7 Q28 12 22 9z" fill="#2FA36B" stroke="#3B2116" stroke-width="1.5"/>
+      <path d="M20 11c-3-3-9-4-13 0-5 5-3 15 1 20 3 4 6 6 9 4 2-1 4-1 6 0 3 2 6 0 9-4 4-5 6-15 1-20-4-4-10-3-13 0z" fill="#FF5C7A" stroke="#3B2116" stroke-width="2.2"/>
+      <path d="M11 17 Q10 22 12 26" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+    </g>
+    <g id="fruit-banana">
+      <path d="M8 6 L13 6 L12.5 11 L9 11z" fill="#5A3420" stroke="#3B2116" stroke-width="1.2"/>
+      <path d="M9 10 Q5 28 21 34 Q31 37 37 29 Q28 30 21 26 Q13 21 13 10z" fill="#FFD84A" stroke="#3B2116" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M11 16 Q12 25 20 29" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
+      <path d="M37 29 L38 31" stroke="#3B2116" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g id="fruit-grapes">
+      <path d="M21 11 Q21 5 24 3" fill="none" stroke="#5A3420" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M22 8 Q29 2 34 6 Q28 11 22 8z" fill="#2FA36B" stroke="#3B2116" stroke-width="1.4"/>
+      <g fill="#9B6BF2" stroke="#3B2116" stroke-width="1.8">
+        <circle cx="13" cy="15" r="5.2"/><circle cx="21.5" cy="14" r="5.2"/><circle cx="30" cy="15" r="5.2"/>
+        <circle cx="17" cy="23" r="5.2"/><circle cx="26" cy="23" r="5.2"/><circle cx="21.5" cy="31" r="5.2"/>
+      </g>
+      <g fill="#fff" opacity=".55"><circle cx="11.5" cy="13.5" r="1.5"/><circle cx="20" cy="12.5" r="1.5"/><circle cx="15.5" cy="21.5" r="1.5"/></g>
+    </g>
+    <g id="fruit-cucumber">
+      <ellipse cx="17" cy="17" rx="15" ry="6.5" transform="rotate(-35 17 17)" fill="#3C9A4E" stroke="#3B2116" stroke-width="2.2"/>
+      <path d="M8 21 Q15 15 24 9" fill="none" stroke="#8FD48A" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      <g fill="#1F6B32"><circle cx="12" cy="16" r="1"/><circle cx="20" cy="14" r="1"/><circle cx="16" cy="22" r="1"/><circle cx="25" cy="15" r="1"/></g>
+      <circle cx="29" cy="29" r="8.5" fill="#3C9A4E" stroke="#3B2116" stroke-width="2"/>
+      <circle cx="29" cy="29" r="6.3" fill="#D4F2C6"/>
+      <g fill="#F4FBEF" stroke="#8DBF7E" stroke-width=".8"><ellipse cx="29" cy="26.3" rx="1" ry="1.6"/><ellipse cx="26.6" cy="30.4" rx="1" ry="1.6" transform="rotate(60 26.6 30.4)"/><ellipse cx="31.4" cy="30.4" rx="1" ry="1.6" transform="rotate(-60 31.4 30.4)"/></g>
+    </g>
+    <g id="fruit-jicama">
+      <path d="M19 9 L20 3 L22 9" fill="#8B5534" stroke="#3B2116" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M20 8 C30 8 35 15 34 22 C33 30 26 34 21 35 C21 37 20 38 18 39 C18 37 18 36 17 35 C11 33 6 28 6 21 C6 14 11 8 20 8z" fill="#C9A27A" stroke="#3B2116" stroke-width="2.2"/>
+      <path d="M11 16 Q13 13 16 12" fill="none" stroke="#3B2116" stroke-width="1.2" opacity=".4" stroke-linecap="round"/>
+      <path d="M22 15 L33 20 C33 27 29 31 23 32 Z" fill="#FFF8E8" stroke="#3B2116" stroke-width="1.8" stroke-linejoin="round"/>
+    </g>
+    <g id="fruit-carrots">
+      <path d="M22 12 C17 4 13 3 11 5 C14 6 17 9 20 13" fill="#5DBB4F" stroke="#3B2116" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M24 11 C24 4 27 2 30 3 C28 6 27 9 26 13" fill="#3C9A4E" stroke="#3B2116" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M26 13 C32 7 36 8 37 10 C34 11 31 13 28 16" fill="#5DBB4F" stroke="#3B2116" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M19 13 C24 10 31 14 30 19 L9 37 C7 38 6 37 7 35 Z" fill="#FF8A3D" stroke="#3B2116" stroke-width="2.2" stroke-linejoin="round"/>
+      <g fill="none" stroke="#C9561A" stroke-width="1.3" stroke-linecap="round"><path d="M18 19 L22 21"/><path d="M14 25 L18 27"/><path d="M11 31 L14 32"/><path d="M23 17 L26 18"/></g>
+    </g>
+  </defs>
+</svg>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  /* ---------- setup data ---------- */
+  const PADS = ['← Left', '↑ Up', '→ Right', '↓ Down', 'Space', 'Click'];
+  const KEYMAP = { ArrowLeft:0, ArrowUp:1, ArrowRight:2, ArrowDown:3, Space:4, KeyW:5,
+                   Digit1:0, Digit2:1, Digit3:2, Digit4:3, Digit5:4, Digit6:5 };
+  // One gross ingredient per pad. ui = candy color for the tile, liq = color it adds to the flask.
+  const ING = [
+    { name:'Dragon Sparkles', ui:'strawberry', liq:'#E8505B', snd:'sparkle', word:'TWINKLE!' },
+    { name:'Pumpkin Goo',     ui:'orange',     liq:'#F08A3A', snd:'squelch', word:'SQUELCH!' },
+    { name:'Yellow Gloop',    ui:'lemon',      liq:'#E6C02E', snd:'glug',    word:'GLUG!' },
+    { name:'Swamp Oil',       ui:'mint',       liq:'#5E8C31', snd:'drip',    word:'DRIP!' },
+    { name:'Lightning Fizz',  ui:'blueberry',  liq:'#4D8DF7', snd:'fizz',    word:'FIZZ!' },
+    { name:'Frog Burps',      ui:'grape',      liq:'#8E5FD8', snd:'burp',    word:'BURP!' },
+  ];
+  const FRUITS = ['apple', 'grapes', 'banana', 'cucumber', 'jicama', 'carrots'];
+  const NAMES = { apple:'apple', banana:'banana', grapes:'grapes', cucumber:'cucumber', jicama:'jicama', carrots:'carrot' };
+  const FULL = 10, STIRS = 8, MIN_SCOOPS = 3;
+  const CHOC = '#5A3420';
+
+  const REELS = [
+    ['Chocolate', 'Fudgy', 'Gooey', 'Cocoa', 'Sticky', 'Melty', 'Choclified', 'Brownie'],
+    ['Tummy', 'Tooth', 'Tongue', 'Lip', 'Belly', 'Spoon', 'Drool', 'Burp'],
+    ['-itis', '-osis', 'Fever', 'Wobbles', 'Flu', 'Hiccups', 'Pox', 'Sneezles'],
+  ];
+
+  // Shares the food setup with Fruit Piano, so matching the foods once covers both pages.
+  let fruits = [...FRUITS];
+  try {
+    const saved = JSON.parse(localStorage.getItem('fp-fruits'));
+    if (Array.isArray(saved) && saved.length === 6 && saved.every(f => FRUITS.includes(f))) fruits = saved;
+  } catch (e) {}
+  const saveFruits = () => { try { localStorage.setItem('fp-fruits', JSON.stringify(fruits)); } catch (e) {} };
+  const fruitSVG = i => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#fruit-${fruits[i]}"/></svg>`;
+
+  /* ---------- stage scaling ---------- */
+  const stage = $('stage');
+  function fit(){
+    const s = Math.min(innerWidth/1280, innerHeight/720);
+    stage.style.transform = `translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  /* ---------- sound ---------- */
+  let ctx = null, out = null, noiseBuf = null;
+  function audio(){
+    if (!ctx) {
+      try {
+        ctx = new (window.AudioContext||window.webkitAudioContext)();
+        out = ctx.createGain(); out.gain.value = .9;
+        out.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+      } catch(e){ return null; }
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  const osc = (type, f, t) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); return o; };
+  function env(t, vol, attack, decay){
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+attack);
+    g.gain.exponentialRampToValueAtTime(.0001, t+attack+decay);
+    return g;
+  }
+  function blip(t, f, vol=.12){
+    const o = osc('sine', f, t), g = env(t, vol, .01, .09);
+    o.frequency.exponentialRampToValueAtTime(f*2.2, t+.08);
+    o.connect(g).connect(out); o.start(t); o.stop(t+.12);
+  }
+  function noise(t, dur, type, freq, vol){
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 1.2;
+    const g = env(t, vol, .005, dur);
+    s.connect(f).connect(g).connect(out); s.start(t); s.stop(t+dur+.05);
+  }
+  const SFX = {
+    sparkle(t){ [1320, 1660, 1980, 2640].forEach((f, k) => { const o = osc('sine', f, t+k*.07), g = env(t+k*.07, .13, .005, .3); o.connect(g).connect(out); o.start(t+k*.07); o.stop(t+k*.07+.35); }); },
+    squelch(t){
+      const o = osc('sawtooth', 160, t), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 8;
+      lp.frequency.setValueAtTime(300, t); lp.frequency.linearRampToValueAtTime(1200, t+.12); lp.frequency.linearRampToValueAtTime(250, t+.35);
+      const g = env(t, .3, .01, .35); o.frequency.linearRampToValueAtTime(110, t+.35);
+      o.connect(lp).connect(g).connect(out); o.start(t); o.stop(t+.4);
+    },
+    glug(t){
+      [0, .18].forEach(d => { const o = osc('sine', 220, t+d), g = env(t+d, .45, .01, .16); o.frequency.exponentialRampToValueAtTime(90, t+d+.15); o.connect(g).connect(out); o.start(t+d); o.stop(t+d+.2); });
+    },
+    drip(t){ blip(t, 500, .25); blip(t+.22, 700, .18); },
+    fizz(t){ noise(t, .6, 'highpass', 3500, .22); blip(t+.1, 1500, .05); blip(t+.3, 1900, .05); },
+    burp(t){
+      const o = osc('sawtooth', 95, t), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
+      const lfo = osc('sine', 28, t), lg = ctx.createGain(); lg.gain.value = 18; lfo.connect(lg).connect(o.frequency);
+      o.frequency.linearRampToValueAtTime(70, t+.45);
+      const g = env(t, .35, .03, .45);
+      o.connect(lp).connect(g).connect(out); [o, lfo].forEach(x => { x.start(t); x.stop(t+.5); });
+    },
+    stir(t){ blip(t, 300 + Math.random()*200, .14); blip(t+.12, 400 + Math.random()*200, .1); noise(t, .25, 'bandpass', 900, .08); },
+    gloop(t){
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
+      const o = osc('sawtooth', 200, t), g = env(t, .16, .02, 1.1);
+      o.frequency.exponentialRampToValueAtTime(55, t+1.1);
+      o.connect(lp).connect(g).connect(out); o.start(t); o.stop(t+1.2);
+      const s = osc('sine', 100, t), sg = env(t, .3, .02, 1.2);
+      s.frequency.exponentialRampToValueAtTime(40, t+1.2);
+      s.connect(sg).connect(out); s.start(t); s.stop(t+1.3);
+      [0, .15, .3, .45, .6].forEach(w => blip(t + .5 + w, 300 + Math.random()*300, .08));
+    },
+    splutter(t){ for (let k = 0; k < 5; k++) { noise(t + k*.09, .12, 'bandpass', 500 + Math.random()*500, .3); } },
+    crack(t){ [0, .07, .16].forEach(d => noise(t+d, .07, 'bandpass', 2400, .5)); },
+    tick(t){ blip(t, 900, .03); },
+    magic(t){ [523, 659, 784, 1047].forEach((f, k) => { const o = osc('triangle', f, t+k*.12), g = env(t+k*.12, .2, .01, .5); o.connect(g).connect(out); o.start(t+k*.12); o.stop(t+k*.12+.55); }); },
+    tada(t){ [523, 659, 784, 1047, 784, 1047].forEach((f, k) => { const o = osc('triangle', f, t+k*.11), g = env(t+k*.11, .22, .01, k === 5 ? .9 : .25); o.connect(g).connect(out); o.start(t+k*.11); o.stop(t+k*.11+1); }); },
+  };
+  function sfx(name){ const a = audio(); if (a) SFX[name](a.currentTime); }
+
+  /* ---------- timers (cleared on every step change) ---------- */
+  let timers = [];
+  const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; clearInterval(reelTimer); };
+
+  /* ---------- food tiles ---------- */
+  const keysEl = $('keys');
+  const keys = PADS.map((pad, i) => {
+    const k = document.createElement('div'), c = ING[i].ui;
+    k.className = 'key'; k.dataset.i = i;
+    k.style.setProperty('--c', `var(--${c})`);
+    k.style.setProperty('--c-deep', `var(--${c}-deep)`);
+    k.style.setProperty('--c-soft', `var(--${c}-soft)`);
+    k.style.setProperty('--liq', ING[i].liq);
+    k.innerHTML = `<div class="plate"></div><div class="drop"></div><div class="name">${ING[i].name}</div><div class="food"></div>
+                   <div class="pad">${pad}</div><button class="swap" data-i="${i}">Change food</button>`;
+    keysEl.append(k);
+    return k;
+  });
+  function redrawFruit(){
+    keys.forEach((k, i) => {
+      k.querySelector('.plate').innerHTML = fruitSVG(i);
+      k.querySelector('.food').textContent = `(the ${NAMES[fruits[i]]})`;
+      k.setAttribute('aria-label', `${ING[i].name}, ${NAMES[fruits[i]]}`);
+    });
+  }
+
+  /* ---------- flask ---------- */
+  const liq = $('liq');
+  let liqY = 380, liqTarget = 380;
+  (function tween(){
+    liqY += (liqTarget - liqY) * .08;
+    liq.setAttribute('transform', `translate(0,${liqY.toFixed(1)})`);
+    requestAnimationFrame(tween);
+  })();
+  const levelY = n => 372 - Math.min(n, FULL) / FULL * 300;   // full = up in the neck
+  const hex = h => [1, 3, 5].map(p => parseInt(h.slice(p, p+2), 16));
+  // Newer scoops count more, and everything is pulled toward the book's oily greenish-yellow,
+  // so the elixir never looks like chocolate until it actually turns.
+  const BASE = hex('#9DBE2E');
+  function mixColor(list){
+    if (!list.length) return '#7FA33A';
+    const sum = [0, 0, 0]; let wt = 0;
+    list.forEach((i, n) => { const w = 1 + n; wt += w; hex(ING[i].liq).forEach((v, k) => sum[k] += v * w); });
+    const rgb = sum.map((v, k) => .5 * BASE[k] + .5 * v / wt);
+    // boost saturation so it reads as a bright potion, not mud
+    const avg = (rgb[0] + rgb[1] + rgb[2]) / 3;
+    return '#' + rgb.map(v => Math.max(0, Math.min(255, Math.round(avg + (v - avg) * 1.7))).toString(16).padStart(2, '0')).join('');
+  }
+  function paintFlask(color){
+    $('wave').style.fill = color; $('liqRect').style.fill = color;
+  }
+  function floatWord(i){
+    const w = document.createElement('div');
+    w.className = 'fword'; w.textContent = ING[i].word; w.style.color = ING[i].liq;
+    w.style.left = (120 + Math.random()*120) + 'px'; w.style.top = '200px';
+    $('flaskBox').append(w);
+    const r = (Math.random() - .5) * 30;
+    w.animate([{ transform:`translate(-50%,0) scale(.5) rotate(${r}deg)`, opacity:0 },
+               { transform:`translate(-50%,-60px) scale(1.1) rotate(${r}deg)`, opacity:1, offset:.25 },
+               { transform:`translate(-50%,-150px) scale(1) rotate(${r}deg)`, opacity:0 }],
+              { duration:1300, easing:'ease-out' }).onfinish = () => w.remove();
+  }
+
+  /* ---------- steps ---------- */
+  const S = { step:'brew', adds:[], stirs:0, armed:false, reelStop:0, reelPick:[0, 0, 0], disease:'' };
+  const PANELS = { brew:'pBrew', stir:'pStir', spoon:'pSpoon', name:'pName', cert:'pCert' };
+  const ORDER = ['brew', 'stir', 'spoon', 'name'];
+  function setStep(s){
+    clearTimers();
+    S.step = s;
+    Object.entries(PANELS).forEach(([k, id]) => $(id).hidden = k !== s);
+    const at = ORDER.indexOf(s === 'cert' ? 'name' : s);
+    document.querySelectorAll('#steps span').forEach((sp, k) => { sp.classList.toggle('on', k === at); sp.classList.toggle('done', k < at); });
+    keysEl.classList.toggle('idle', s === 'spoon' || s === 'cert');
+    $('rod').style.opacity = s === 'stir' ? 1 : 0;
+    if (s === 'brew') brewReset();
+    if (s === 'stir') stirReset();
+    if (s === 'spoon') spoonPlay();
+    if (s === 'name') reelStart();
+    if (s === 'cert') certShow();
+  }
+  function next(){
+    if (S.step === 'brew' && S.adds.length >= MIN_SCOOPS) setStep('stir');
+    else if (S.step === 'stir' && S.stirs >= STIRS) setStep('spoon');
+    else if (S.step === 'spoon' && !$('btnToName').hidden) setStep('name');
+    else if (S.step === 'name' && S.reelStop >= 3) setStep('cert');
+    else if (S.step === 'cert') setStep('brew');
+  }
+
+  /* 1 brew */
+  function brewReset(){
+    S.adds = []; S.stirs = 0;
+    paintFlask('#7FA33A'); liqTarget = levelY(0);
+    $('glints').setAttribute('opacity', 0);
+    $('flaskLabel').hidden = false;
+    renderRecipe();
+  }
+  function renderRecipe(){
+    const counts = ING.map((_, i) => S.adds.filter(a => a === i).length);
+    $('recipe').innerHTML = counts.map((n, i) => n ? `<div class="ing popin" style="--c-soft:var(--${ING[i].ui}-soft);--c-deep:var(--${ING[i].ui}-deep);--liq:${ING[i].liq}"><i></i>${ING[i].name} <b>×${n}</b></div>` : '').join('');
+    $('scoops').textContent = S.adds.length;
+    $('btnToStir').disabled = S.adds.length < MIN_SCOOPS;
+    $('btnToStir').textContent = S.adds.length >= FULL ? 'Full! Time to stir' : 'Time to stir';
+  }
+  function brewInput(i){
+    if (S.adds.length >= FULL) { $('flaskBox').classList.remove('wob'); void $('flaskBox').offsetWidth; $('flaskBox').classList.add('wob'); sfx('tick'); return; }
+    S.adds.push(i);
+    sfx(ING[i].snd);
+    floatWord(i);
+    paintFlask(mixColor(S.adds));
+    liqTarget = levelY(S.adds.length);
+    if (ING[i].snd === 'sparkle' || S.adds.length >= 4) $('glints').setAttribute('opacity', .9);
+    renderRecipe();
+  }
+
+  /* 2 stir */
+  function stirReset(){
+    S.stirs = 0;
+    $('stirDots').innerHTML = Array.from({ length:STIRS }, () => '<span></span>').join('');
+    $('stirBig').textContent = 'Stir it up!'; $('stirSub').textContent = 'Touch any food to stir.';
+    $('btnGive').hidden = true;
+  }
+  function stirInput(){
+    if (S.stirs >= STIRS) return;
+    S.stirs++;
+    sfx('stir');
+    const rod = $('rod'); rod.style.transform = `rotate(${S.stirs % 2 ? 9 : -9}deg)`;
+    later(() => rod.style.transform = 'rotate(0deg)', 200);
+    $('stirDots').children[S.stirs-1].classList.add('on');
+    if (S.stirs >= STIRS) {
+      $('stirBig').textContent = 'The elixir is ready!';
+      $('stirBig').classList.remove('popin'); void $('stirBig').offsetWidth; $('stirBig').classList.add('popin');
+      $('stirSub').textContent = 'Dr. Cranium says: "It never fails!"';
+      $('btnGive').hidden = false;
+      later(() => sfx('magic'), 150);
+    }
+  }
+
+  /* 3 give it to John */
+  const spoon = $('spoon'), pieces = ['pcHandleA', 'pcHandleB', 'pcBowl'].map($);
+  function say(txt){ $('bubbleTxt').textContent = txt; $('bubble').style.opacity = txt ? 1 : 0; }
+  function cap(txt){ $('spoonCap').textContent = txt; }
+  function setMouth(open){ $('mouth').style.opacity = open ? 1 : 0; $('mouthShut').style.opacity = open ? 0 : 1; }
+  function spoonColor(c){ pieces.forEach(p => p.querySelectorAll('rect, ellipse:not(#spoonLiq)').forEach(el => el.style.fill = c)); }
+  function spoonReset(){
+    [spoon, ...pieces].forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.style.transform = ''; });
+    spoonColor('#C9D0D6');
+    $('spoonLiq').style.fill = mixColor(S.adds);
+    $('drops').innerHTML = '';
+    ['cheekL', 'cheekR'].forEach(id => $(id).style.opacity = 0);
+    setMouth(true); say(''); cap(''); $('btnToName').hidden = true;
+  }
+  function splutter(){
+    const g = $('drops');
+    for (let k = 0; k < 14; k++) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', 590); c.setAttribute('cy', 188); c.setAttribute('r', 6 + Math.random()*9); c.setAttribute('fill', k % 3 ? CHOC : '#8B5534');
+      g.append(c);
+      const dx = -60 - Math.random()*260, up = -40 - Math.random()*90, dy = 290 - 188 - 4;
+      c.animate([{ transform:'translate(0,0)' }, { transform:`translate(${dx*.6}px,${up}px)`, offset:.4 }, { transform:`translate(${dx}px,${dy}px)` }],
+                { duration:900 + Math.random()*300, easing:'ease-in', fill:'forwards' });
+    }
+  }
+  function spoonPlay(){
+    spoonReset();
+    const fake = S.armed;
+    if (fake) setArmed(false);
+    const MOVE = 'translate(268px, 2px)';
+    cap('Dr. Cranium fills the spoon...');
+    sfx('glug');
+    later(() => { say('Must I?'); cap('"It will turn into chocolate!"'); }, 1400);
+    later(() => { say(''); cap('"Go on," says Dad. "Drink it down."'); }, 3100);
+    later(() => {
+      spoon.animate([{ transform:'translate(0,0)' }, { transform:MOVE }], { duration:900, easing:'ease-in-out', fill:'forwards' });
+    }, 4100);
+    later(() => { setMouth(false); }, 5000);
+    let t = 5400;
+    if (fake) {
+      later(() => { sfx('magic'); ['cheekL', 'cheekR'].forEach(id => $(id).style.opacity = .7); cap('Wait... is it working? John looks better!'); }, t);
+      t += 2600;
+      later(() => { cap('Hmm... uh oh.'); }, t - 700);
+    }
+    later(() => {
+      ['cheekL', 'cheekR'].forEach(id => $(id).style.opacity = 0);
+      sfx('gloop');
+      $('spoonLiq').style.fill = CHOC;
+      spoonColor(CHOC);
+      cap('The medicine turned to chocolate. The SPOON turned to chocolate!');
+    }, t);
+    later(() => { setMouth(true); sfx('splutter'); splutter(); }, t + 1500);
+    later(() => {
+      spoon.animate([{ transform:MOVE }, { transform:'translate(150px, 100px)' }], { duration:520, easing:'ease-in', fill:'forwards' });
+    }, t + 1900);
+    later(() => {
+      sfx('crack');
+      const flings = [[-110, 0, -9], [-5, 1, 7], [80, -20, 12]];
+      pieces.forEach((p, k) => {
+        const [dx, dy, r] = flings[k];
+        p.animate([{ transform:'translate(0,0) rotate(0)' }, { transform:`translate(${dx*.5}px,${dy - 34}px) rotate(${r*.6}deg)`, offset:.4 },
+                   { transform:`translate(${dx}px,${dy}px) rotate(${r}deg)` }], { duration:600, easing:'ease-out', fill:'forwards' });
+      });
+      cap('CRACK! It broke into pieces!');
+    }, t + 2420);
+    later(() => {
+      cap('"Mercy! I\'ve never seen anything like it!"');
+      $('btnToName').hidden = false;
+    }, t + 3600);
+  }
+
+  /* 4 name the disease */
+  let reelTimer = null;
+  const reelEls = [...document.querySelectorAll('.reel')];
+  function reelStart(){
+    clearInterval(reelTimer);
+    S.reelStop = 0; S.disease = '';
+    $('nameOut').textContent = '';
+    $('btnRespin').hidden = $('btnCert').hidden = true;
+    $('reelHint').textContent = 'Touch a food to stop each wheel.';
+    reelEls.forEach((r, k) => { r.className = 'reel spin' + (k === 0 ? ' next' : ''); });
+    let tickN = 0;
+    reelTimer = setInterval(() => {
+      for (let k = S.reelStop; k < 3; k++) {
+        S.reelPick[k] = (S.reelPick[k] + 1 + Math.floor(Math.random()*3)) % REELS[k].length;
+        reelEls[k].textContent = REELS[k][S.reelPick[k]];
+      }
+      if (++tickN % 2 === 0) sfx('tick');
+    }, 90);
+  }
+  function diseaseName(){
+    const [a, b, c] = S.reelPick.map((p, k) => REELS[k][p]);
+    return c.startsWith('-') ? `${a} ${b}${c}` : `${a} ${b} ${c}`;
+  }
+  function reelInput(){
+    if (S.reelStop >= 3) return;
+    const k = S.reelStop++;
+    sfx('glug');
+    reelEls[k].className = 'reel stopped';
+    reelEls[k].textContent = REELS[k][S.reelPick[k]];
+    if (k < 2) reelEls[k+1].classList.add('next');
+    if (S.reelStop === 3) {
+      clearInterval(reelTimer);
+      S.disease = diseaseName();
+      $('nameOut').textContent = S.disease + '!';
+      $('nameOut').classList.remove('popin'); void $('nameOut').offsetWidth; $('nameOut').classList.add('popin');
+      $('reelHint').textContent = 'That sounds serious.';
+      $('btnRespin').hidden = $('btnCert').hidden = false;
+      later(() => sfx('tada'), 200);
+    }
+  }
+
+  /* 5 certificate */
+  function medList(){
+    const counts = ING.map((_, i) => S.adds.filter(a => a === i).length);
+    const parts = counts.map((n, i) => n ? `${n} ${ING[i].name}` : '').filter(Boolean);
+    return parts.length ? parts.join(', ') : 'a secret recipe';
+  }
+  function certShow(){
+    $('certDisease').textContent = S.disease || diseaseName();
+    $('certMed').textContent = medList();
+    $('cert').classList.remove('popin'); void $('cert').offsetWidth; $('cert').classList.add('popin');
+    sfx('tada');
+  }
+  function readCert(){
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const who = $('patient').value.trim() || 'John Midas';
+    const u = new SpeechSynthesisUtterance(`Official diagnosis. Patient: ${who}. Disease: ${$('certDisease').textContent.replace(/-/g, '')}. ` +
+      `Symptoms: everything this patient eats or drinks turns to chocolate. Elixir recipe: ${$('certMed').textContent}. Result: it turned to chocolate. Signed, Doctor Cranium.`);
+    u.rate = .9; speechSynthesis.speak(u);
+  }
+
+  /* ---------- secret fake-out ---------- */
+  function setArmed(on){ S.armed = on; $('tell').classList.toggle('on', on); }
+
+  /* ---------- input ---------- */
+  const help = $('help');
+  function press(i){
+    if (!help.hidden) return;
+    keys[i].classList.add('down');
+    if (S.step === 'brew') brewInput(i);
+    else if (S.step === 'stir') stirInput();
+    else if (S.step === 'name') reelInput();
+  }
+  const release = i => keys[i].classList.remove('down');
+
+  const held = new Map();
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, a, input, .over, #focusNag')) return;
+    const k = e.target.closest('.key');
+    let i = null;
+    // the Makey Makey "Click" pad arrives as a mouse click wherever the pointer is parked,
+    // so a mouse click is always food 6
+    if (e.pointerType === 'mouse') { if (e.button === 0) i = 5; }
+    else if (k) i = +k.dataset.i;
+    if (i === null) return;
+    e.preventDefault();
+    if (document.activeElement === $('patient')) $('patient').blur();
+    held.set(e.pointerId, i);
+    press(i);
+  });
+  const lift = e => { if (held.has(e.pointerId)) { release(held.get(e.pointerId)); held.delete(e.pointerId); } };
+  document.addEventListener('pointerup', lift);
+  document.addEventListener('pointercancel', lift);
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('button'); if (b) b.blur();
+    const sw = e.target.closest?.('.swap');
+    if (sw) { const i = +sw.dataset.i; fruits[i] = FRUITS[(FRUITS.indexOf(fruits[i]) + 1) % FRUITS.length]; saveFruits(); redrawFruit(); }
+  });
+
+  addEventListener('keydown', e => {
+    if (e.target === $('patient')) { if (e.key === 'Enter' || e.key === 'Escape') $('patient').blur(); return; }
+    if (e.code in KEYMAP) {
+      e.preventDefault();
+      if (!e.repeat) press(KEYMAP[e.code]);
+      return;
+    }
+    if (e.key === 'Escape') { help.hidden = true; return; }
+    if (e.code === 'KeyT') { setArmed(!S.armed); return; }
+    if (e.code === 'KeyR') { if (S.step === 'cert') readCert(); return; }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!help.hidden) { help.hidden = true; return; }
+      next();
+    }
+  });
+  addEventListener('keyup', e => { if (e.code in KEYMAP) release(KEYMAP[e.code]); });
+
+  $('btnToStir').addEventListener('click', () => setStep('stir'));
+  $('btnGive').addEventListener('click', () => setStep('spoon'));
+  $('btnToName').addEventListener('click', () => setStep('name'));
+  $('btnRespin').addEventListener('click', reelStart);
+  $('btnCert').addEventListener('click', () => setStep('cert'));
+  $('btnRead').addEventListener('click', readCert);
+  $('btnAgain').addEventListener('click', () => setStep('brew'));
+
+  $('btnHelp').addEventListener('click', () => { help.hidden = false; });
+  $('btnHelpClose').addEventListener('click', () => { help.hidden = true; });
+  help.addEventListener('click', e => { if (e.target === help) help.hidden = true; });
+  $('btnSetup').addEventListener('click', () => {
+    const on = stage.classList.toggle('setup');
+    $('btnSetup').classList.toggle('on', on);
+    $('setupBar').hidden = !on;
+  });
+  $('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  });
+
+  const nag = $('focusNag');
+  const checkFocus = () => { nag.hidden = document.hasFocus(); };
+  addEventListener('blur', checkFocus); addEventListener('focus', checkFocus);
+  nag.addEventListener('click', () => { nag.hidden = true; audio(); });
+  setTimeout(checkFocus, 300);
+
+  // test hook for automated checks
+  window.__el = { setStep, press, release, next, setArmed, state: () => ({ ...S, adds:[...S.adds], reelPick:[...S.reelPick] }) };
+
+  redrawFruit();
+  setStep('brew');
+})();
+</script>
+</body>
+</html>
