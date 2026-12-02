@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How the Elixir Lab Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..800&family=Nunito+Sans:wght@400;700;800;900&display=swap">
+<link rel="stylesheet" href="candy.css">
+<style>
+  /* Kid-facing animated explainer for elixir-lab.html, played on the smart screen before the game.
+     About 80 seconds. Captions on screen, optional read-aloud voice. Space = pause, arrows = scene, V = voice. */
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{margin:0;font-family:var(--sans);overflow:hidden;user-select:none;-webkit-user-select:none}
+  #viewport{position:fixed;inset:0;overflow:hidden}
+  #stage{width:1280px;height:720px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;
+         background:var(--paper);border:var(--stroke);border-radius:24px}
+
+  #scene{position:absolute;left:0;right:0;top:0;height:552px}
+  #cap{position:absolute;left:30px;right:30px;top:560px;height:112px;display:flex;align-items:center;justify-content:center;text-align:center;
+       font:800 36px/1.25 var(--serif);color:var(--choc);background:var(--card);border:var(--stroke);border-radius:22px;box-shadow:var(--pop-sm);padding:0 30px}
+  #cap.popin{animation:pop .35s ease-out}
+  #bar{position:absolute;left:30px;right:30px;bottom:10px;height:30px;display:flex;align-items:center;gap:10px}
+  #dots{flex:1;display:flex;gap:6px}
+  #dots span{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+  #dots span i{display:block;height:100%;width:0;background:var(--mint)}
+  #dots span.done i{width:100%}
+  #bar button,#bar a{font:900 14px var(--sans);color:var(--ink);background:var(--card);border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;cursor:pointer;text-decoration:none}
+  #bar button.off{opacity:.55}
+
+  #start{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(255,247,236,.94)}
+  #start h1{margin:0;font:800 70px/1 var(--serif);color:var(--mint-deep);text-align:center}
+  #start p{margin:0;font:800 26px var(--sans);color:var(--ink-soft)}
+  #start .candy-btn{font-size:34px;padding:20px 46px}
+  #start label{font:800 20px var(--sans);display:flex;align-items:center;gap:10px;cursor:pointer}
+  #start input{width:26px;height:26px;accent-color:var(--mint-deep)}
+
+  /* scene pieces */
+  .abs{position:absolute}
+  .center{position:absolute;left:0;right:0;text-align:center}
+  .huge{font:800 78px/1.02 var(--serif);color:var(--mint-deep)}
+  .big{font:800 54px/1.05 var(--serif);color:var(--choc)}
+  .liq{transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+  .bub{animation:rise 2.6s ease-in infinite;opacity:0}
+  .tiles{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:16px}
+  .tile{position:relative;width:170px;height:150px;border:var(--stroke);border-radius:20px;background:var(--c-soft);box-shadow:var(--pop);transition:transform .1s, box-shadow .1s, background .1s}
+  .tile .plate{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:70px;height:70px;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center}
+  .tile .plate svg{width:50px;height:50px}
+  .tile .nm{position:absolute;left:4px;right:4px;top:88px;text-align:center;font:800 20px/1.05 var(--serif);color:var(--c-deep);white-space:nowrap;letter-spacing:-.3px}
+  .tile .fd{position:absolute;left:0;right:0;top:114px;text-align:center;font:800 14px var(--sans);color:var(--ink-soft)}
+  .tile.down{transform:translateY(6px);box-shadow:0 0 0 var(--ink);background:var(--c)}
+  .tile.lit{box-shadow:0 6px 0 var(--ink), 0 0 0 8px var(--c)}
+  .ripple{position:absolute;width:90px;height:90px;border-radius:50%;border:6px solid var(--ink);pointer-events:none;left:50%;top:50%;margin:-45px 0 0 -45px}
+  .finger{position:absolute;width:70px;height:90px;pointer-events:none;z-index:3;transition:left .35s ease-in-out, top .25s ease-in-out}
+  .word{position:absolute;font:900 50px var(--sans);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;white-space:nowrap;pointer-events:none}
+  .stir-dots{position:absolute;display:flex;gap:14px}
+  .stir-dots span{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:#fff;transition:background .2s, transform .2s}
+  .stir-dots span.on{background:var(--mint);transform:scale(1.15)}
+  .reel{position:absolute;width:250px;height:110px;border:var(--stroke);border-radius:18px;background:#fff;box-shadow:var(--pop);display:grid;place-items:center;font:800 38px var(--serif);color:var(--ink-soft)}
+  .reel.stop{background:var(--lemon-soft);color:var(--ink);animation:pop .3s ease-out}
+  .card3{position:absolute;width:330px;height:300px;border:var(--stroke);border-radius:24px;background:var(--c-soft);box-shadow:var(--pop);text-align:center;padding:24px 18px}
+  .card3 svg{width:150px;height:150px}
+  .card3 div{font:800 32px/1.15 var(--serif);color:var(--c-deep);margin-top:10px}
+  .cert{position:absolute;left:290px;top:60px;width:700px;height:400px;background:#FFFDF7;border:var(--stroke);border-radius:14px;
+        box-shadow:var(--pop), inset 0 0 0 8px var(--paper), inset 0 0 0 10px var(--mint-deep);padding:26px 40px;text-align:left}
+  .cert h3{margin:0 0 18px;text-align:center;font:800 40px var(--serif);color:var(--mint-deep)}
+  .cert .row{display:flex;gap:16px;align-items:baseline;margin:12px 0}
+  .cert .row b{flex:0 0 150px;font:900 17px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft)}
+  .cert .row span{font:800 34px var(--serif);color:var(--choc)}
+  .stamp{position:absolute;right:34px;bottom:30px;transform:rotate(-12deg);font:900 26px/1.05 var(--sans);color:var(--bad);border:5px solid var(--bad);border-radius:12px;padding:8px 14px;text-align:center;background:rgba(255,255,255,.7)}
+
+  @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-280px);opacity:0}}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes bob{50%{transform:translateY(-12px)}}
+  @keyframes wig{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+  @keyframes wave{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+  .popin{animation:pop .4s ease-out both}
+  .bob{animation:bob 2.2s ease-in-out infinite}
+</style>
+</head>
+<body class="candy-bg theme-mint">
+<div id="viewport"><div id="stage">
+  <div id="scene"></div>
+  <div id="cap"></div>
+  <div id="bar">
+    <a href="index.html">← Home</a>
+    <button id="bPrev" title="Back (←)">◀</button>
+    <button id="bPlay" title="Pause (Space)">Pause</button>
+    <button id="bNext" title="Next (→)">▶</button>
+    <div id="dots"></div>
+    <button id="bVoice" title="Voice (V)">Voice: on</button>
+    <a href="elixir-lab.html">Go to the lab →</a>
+  </div>
+  <div id="start">
+    <h1>How the Elixir Lab Works</h1>
+    <p>A short show for doctors-in-training</p>
+    <button class="candy-btn" id="bStart">▶ Play</button>
+    <label><input type="checkbox" id="voiceBox" checked> Read it out loud</label>
+  </div>
+</div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="fruit-apple">
+      <path d="M20 12 Q21 5 25 3" fill="none" stroke="#5A3420" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 9 Q30 2 34 7 Q28 12 22 9z" fill="#2FA36B" stroke="#3B2116" stroke-width="1.5"/>
+      <path d="M20 11c-3-3-9-4-13 0-5 5-3 15 1 20 3 4 6 6 9 4 2-1 4-1 6 0 3 2 6 0 9-4 4-5 6-15 1-20-4-4-10-3-13 0z" fill="#FF5C7A" stroke="#3B2116" stroke-width="2.2"/>
+      <path d="M11 17 Q10 22 12 26" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+    </g>
+    <g id="fruit-banana">
+      <path d="M8 6 L13 6 L12.5 11 L9 11z" fill="#5A3420" stroke="#3B2116" stroke-width="1.2"/>
+      <path d="M9 10 Q5 28 21 34 Q31 37 37 29 Q28 30 21 26 Q13 21 13 10z" fill="#FFD84A" stroke="#3B2116" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M11 16 Q12 25 20 29" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
+      <path d="M37 29 L38 31" stroke="#3B2116" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g id="fruit-grapes">
+      <path d="M21 11 Q21 5 24 3" fill="none" stroke="#5A3420" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M22 8 Q29 2 34 6 Q28 11 22 8z" fill="#2FA36B" stroke="#3B2116" stroke-width="1.4"/>
+      <g fill="#9B6BF2" stroke="#3B2116" stroke-width="1.8">
+        <circle cx="13" cy="15" r="5.2"/><circle cx="21.5" cy="14" r="5.2"/><circle cx="30" cy="15" r="5.2"/>
+        <circle cx="17" cy="23" r="5.2"/><circle cx="26" cy="23" r="5.2"/><circle cx="21.5" cy="31" r="5.2"/>
+      </g>
+      <g fill="#fff" opacity=".55"><circle cx="11.5" cy="13.5" r="1.5"/><circle cx="20" cy="12.5" r="1.5"/><circle cx="15.5" cy="21.5" r="1.5"/></g>
+    </g>
+    <g id="fruit-cucumber">
+      <ellipse cx="17" cy="17" rx="15" ry="6.5" transform="rotate(-35 17 17)" fill="#3C9A4E" stroke="#3B2116" stroke-width="2.2"/>
+      <path d="M8 21 Q15 15 24 9" fill="none" stroke="#8FD48A" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      <g fill="#1F6B32"><circle cx="12" cy="16" r="1"/><circle cx="20" cy="14" r="1"/><circle cx="16" cy="22" r="1"/><circle cx="25" cy="15" r="1"/></g>
+      <circle cx="29" cy="29" r="8.5" fill="#3C9A4E" stroke="#3B2116" stroke-width="2"/>
+      <circle cx="29" cy="29" r="6.3" fill="#D4F2C6"/>
+      <g fill="#F4FBEF" stroke="#8DBF7E" stroke-width=".8"><ellipse cx="29" cy="26.3" rx="1" ry="1.6"/><ellipse cx="26.6" cy="30.4" rx="1" ry="1.6" transform="rotate(60 26.6 30.4)"/><ellipse cx="31.4" cy="30.4" rx="1" ry="1.6" transform="rotate(-60 31.4 30.4)"/></g>
+    </g>
+    <g id="fruit-jicama">
+      <path d="M19 9 L20 3 L22 9" fill="#8B5534" stroke="#3B2116" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M20 8 C30 8 35 15 34 22 C33 30 26 34 21 35 C21 37 20 38 18 39 C18 37 18 36 17 35 C11 33 6 28 6 21 C6 14 11 8 20 8z" fill="#C9A27A" stroke="#3B2116" stroke-width="2.2"/>
+      <path d="M11 16 Q13 13 16 12" fill="none" stroke="#3B2116" stroke-width="1.2" opacity=".4" stroke-linecap="round"/>
+      <path d="M22 15 L33 20 C33 27 29 31 23 32 Z" fill="#FFF8E8" stroke="#3B2116" stroke-width="1.8" stroke-linejoin="round"/>
+    </g>
+    <g id="fruit-carrots">
+      <path d="M22 12 C17 4 13 3 11 5 C14 6 17 9 20 13" fill="#5DBB4F" stroke="#3B2116" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M24 11 C24 4 27 2 30 3 C28 6 27 9 26 13" fill="#3C9A4E" stroke="#3B2116" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M26 13 C32 7 36 8 37 10 C34 11 31 13 28 16" fill="#5DBB4F" stroke="#3B2116" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M19 13 C24 10 31 14 30 19 L9 37 C7 38 6 37 7 35 Z" fill="#FF8A3D" stroke="#3B2116" stroke-width="2.2" stroke-linejoin="round"/>
+      <g fill="none" stroke="#C9561A" stroke-width="1.3" stroke-linecap="round"><path d="M18 19 L22 21"/><path d="M14 25 L18 27"/><path d="M11 31 L14 32"/><path d="M23 17 L26 18"/></g>
+    </g>
+    <clipPath id="fclip"><path d="M122 22 L122 156 A108 108 0 1 0 178 156 L178 22 Z"/></clipPath>
+    <g id="hand">
+      <path d="M30 4 C36 4 38 8 38 13 V40 L44 38 C49 37 52 40 52 44 L58 43 C62 43 65 46 65 50 L66 52 C70 52 73 55 73 60 V72 C73 84 64 94 50 94 H38 C28 94 22 88 18 80 L6 58 C3 53 6 48 11 48 C15 48 18 51 21 55 V13 C21 8 24 4 30 4Z" fill="#FFD9B8" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M38 40 V52 M52 44 V54 M65 50 V58" stroke="#3B2116" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+</svg>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  /* ---------- data shared with elixir-lab.html ---------- */
+  const FRUITS = ['apple', 'grapes', 'banana', 'cucumber', 'jicama', 'carrots'];
+  const NAMES = { apple:'apple', banana:'banana', grapes:'grapes', cucumber:'cucumber', jicama:'jicama', carrots:'carrot' };
+  const ING = [
+    { name:'Dragon Sparkles', ui:'strawberry', liq:'#E8505B', word:'TWINKLE!' },
+    { name:'Pumpkin Goo',     ui:'orange',     liq:'#F08A3A', word:'SQUELCH!' },
+    { name:'Yellow Gloop',    ui:'lemon',      liq:'#E6C02E', word:'GLUG!' },
+    { name:'Swamp Oil',       ui:'mint',       liq:'#5E8C31', word:'DRIP!' },
+    { name:'Lightning Fizz',  ui:'blueberry',  liq:'#4D8DF7', word:'FIZZ!' },
+    { name:'Frog Burps',      ui:'grape',      liq:'#8E5FD8', word:'BURP!' },
+  ];
+  let fruits = [...FRUITS];
+  try { const s = JSON.parse(localStorage.getItem('fp-fruits')); if (Array.isArray(s) && s.length === 6 && s.every(f => FRUITS.includes(f))) fruits = s; } catch (e) {}
+  const ELIXIR = '#9DBE2E';
+
+  /* ---------- stage scaling ---------- */
+  const stage = $('stage');
+  function fit(){
+    const s = Math.min(innerWidth/1280, innerHeight/720);
+    stage.style.transform = `translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  /* ---------- sound ---------- */
+  let ctx = null, out = null;
+  function audio(){
+    if (!ctx) { try { ctx = new (window.AudioContext||window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = .6; out.connect(ctx.destination); } catch (e) { return null; } }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(type, f, f2, start, dur, vol){
+    const a = audio(); if (!a) return; const t = a.currentTime + start;
+    const o = a.createOscillator(), g = a.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t+dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+.01); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+    o.connect(g).connect(out); o.start(t); o.stop(t+dur+.05);
+  }
+  const SFX = {
+    glug(){ tone('sine', 220, 90, 0, .16, .35); tone('sine', 220, 90, .17, .16, .3); },
+    pop(){ tone('sine', 500, 1100, 0, .1, .15); },
+    tick(){ tone('sine', 900, 1800, 0, .05, .04); },
+    stop(){ tone('triangle', 660, 0, 0, .18, .2); },
+    tada(){ [523, 659, 784, 1047].forEach((f, k) => tone('triangle', f, 0, k*.11, k === 3 ? .8 : .25, .2)); },
+    hmm(){ tone('triangle', 392, 0, 0, .3, .15); tone('triangle', 370, 0, .3, .5, .15); },
+  };
+  const sfx = n => { if (playing) SFX[n](); };
+
+  /* ---------- pieces ---------- */
+  const fruitSVG = i => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#fruit-${fruits[i]}"/></svg>`;
+  function flask(x, y, h, id, level = 0, color = ELIXIR, rod = false){
+    return `<svg id="${id}" class="abs" style="left:${x}px;top:${y}px;height:${h}px;width:${h*300/380}px;overflow:visible" viewBox="0 0 300 380" aria-hidden="true">
+      <path d="M120 20 L120 154 A110 110 0 1 0 180 154 L180 20 Z" fill="#fff"/>
+      <g clip-path="url(#fclip)"><g class="liq" style="transform:translateY(${372 - level*300}px)">
+        <path d="M-100 0 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V30 H-100 Z" fill="${color}" style="animation:wave 2.4s linear infinite"/>
+        <rect x="-10" y="6" width="320" height="400" fill="${color}"/>
+        <g fill="#fff" fill-opacity=".55">
+          <circle class="bub" cx="110" cy="300" r="7"/><circle class="bub" cx="160" cy="320" r="5" style="animation-delay:.6s"/>
+          <circle class="bub" cx="190" cy="290" r="8" style="animation-delay:1.2s"/><circle class="bub" cx="135" cy="330" r="4" style="animation-delay:1.7s"/>
+        </g>
+      </g></g>
+      ${rod ? '<line class="rod" x1="150" y1="-30" x2="150" y2="300" stroke="#9FD6E8" stroke-width="9" stroke-linecap="round" style="transform-box:view-box;transform-origin:150px 0;transition:transform .18s"/>' : ''}
+      <path d="M120 20 L120 154 A110 110 0 1 0 180 154 L180 20" fill="none" stroke="#3B2116" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M95 250 Q92 205 118 178" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+      <rect x="108" y="10" width="84" height="16" rx="7" fill="#fff" stroke="#3B2116" stroke-width="5"/>
+    </svg>`;
+  }
+  const setLevel = (svg, f, color) => {
+    const g = svg.querySelector('.liq'); g.style.transform = `translateY(${372 - f*300}px)`;
+    if (color) svg.querySelectorAll('.liq path, .liq rect').forEach(el => el.setAttribute('fill', color));
+  };
+  function tiles(top, labels = true){
+    return `<div class="tiles" style="top:${top}px">` + ING.map((g, i) =>
+      `<div class="tile" data-i="${i}" style="--c:var(--${g.ui});--c-soft:var(--${g.ui}-soft);--c-deep:var(--${g.ui}-deep)">
+        <div class="plate">${fruitSVG(i)}</div>${labels ? `<div class="nm">${g.name}</div><div class="fd">(the ${NAMES[fruits[i]]})</div>` : ''}</div>`).join('') + '</div>';
+  }
+  const JOHN = `
+    <circle cx="605" cy="140" r="92" fill="#FFD9B8" stroke="#3B2116" stroke-width="4"/>
+    <path d="M515 128 C520 60 580 38 625 46 C665 52 700 80 697 128 C680 96 650 84 620 92 C590 70 545 88 515 128Z" fill="#8B5534" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="572" cy="128" r="9" fill="#3B2116"/><circle cx="638" cy="128" r="9" fill="#3B2116"/>
+    <path d="M558 108 Q572 100 584 108M626 108 Q640 100 652 108" stroke="#3B2116" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M540 160 q8 -6 16 2 q4 14 -6 18 q-12 -2 -10 -20z" fill="#8B5534" opacity=".85"/>
+    <ellipse cx="605" cy="186" rx="22" ry="20" fill="#7A2E2E" stroke="#3B2116" stroke-width="4"/>
+    <rect x="530" y="230" width="150" height="62" rx="30" fill="#4D8DF7" stroke="#3B2116" stroke-width="4"/>`;
+
+  // finger that taps a tile: moves over it, presses, ripples
+  function tap(i, opts = {}){
+    const sc = $('scene'), t = sc.querySelector(`.tile[data-i="${i}"]`); if (!t) return;
+    let f = sc.querySelector('.finger');
+    if (!f) { f = document.createElement('div'); f.className = 'finger'; f.innerHTML = '<svg viewBox="0 0 80 100" width="70" height="90"><use href="#hand"/></svg>'; sc.append(f); }
+    const r = t.getBoundingClientRect(), s = sc.getBoundingClientRect(), k = r.width / t.offsetWidth;
+    const x = (r.left - s.left) / k + t.offsetWidth/2 - 30, y = (r.top - s.top) / k + 40;
+    f.style.left = x + 'px'; f.style.top = (y + 30) + 'px';
+    later(() => {
+      f.style.top = y + 'px';
+      t.classList.add('down');
+      const rp = document.createElement('div'); rp.className = 'ripple'; t.append(rp);
+      rp.animate([{ transform:'scale(.4)', opacity:.9 }, { transform:'scale(1.8)', opacity:0 }], { duration:600 }).onfinish = () => rp.remove();
+      if (opts.sound !== false) sfx(opts.sound || 'pop');
+      opts.then?.();
+      later(() => { t.classList.remove('down'); f.style.top = (y + 30) + 'px'; }, 260);
+    }, 380);
+  }
+  function word(txt, color, x, y){
+    const w = document.createElement('div'); w.className = 'word'; w.textContent = txt; w.style.color = color; w.style.left = x + 'px'; w.style.top = y + 'px';
+    $('scene').append(w);
+    const r = (Math.random() - .5) * 24;
+    w.animate([{ transform:`translate(-50%,0) scale(.5) rotate(${r}deg)`, opacity:0 }, { transform:`translate(-50%,-50px) scale(1.1) rotate(${r}deg)`, opacity:1, offset:.25 },
+               { transform:`translate(-50%,-130px) rotate(${r}deg)`, opacity:0 }], { duration:1300, easing:'ease-out' }).onfinish = () => w.remove();
+  }
+
+  /* ---------- scenes ---------- */
+  const SCENES = [
+    { say:'Remember Dr. Cranium? He gave John his special elixir. Today, YOU get to be the doctors!', dur:7000, build(sc){
+        sc.innerHTML = flask(140, 70, 420, 'f0', .55) +
+          `<div class="abs huge popin" style="left:520px;top:120px;width:700px;text-align:left">Dr. Cranium's<br>Elixir Lab</div>
+           <div class="abs popin" style="left:524px;top:310px;font:800 30px var(--sans);color:var(--ink-soft);animation-delay:.4s">Brew it. Give it to John. Name the disease.</div>`;
+        sc.querySelector('#f0').classList.add('bob');
+      } },
+    { say:'First, put on the strap. It connects you to the lab.', dur:6000, build(sc){
+        sc.innerHTML = `<svg class="abs" style="left:190px;top:40px" width="900" height="470" viewBox="0 0 900 470" aria-hidden="true">
+          <path id="wire" d="M250 300 C380 300 420 170 600 190" fill="none" stroke="#3B2116" stroke-width="10" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="520"/>
+          <g transform="translate(150 300)"><ellipse rx="120" ry="56" fill="#2b2b2b" stroke="#3B2116" stroke-width="6"/><ellipse rx="90" ry="32" fill="#FFD9B8"/>
+            <rect x="80" y="-22" width="44" height="44" rx="8" fill="#bfbfbf" stroke="#3B2116" stroke-width="5"/></g>
+          <text x="150" y="410" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="40" fill="#3B2116">The strap</text>
+          <g transform="translate(560 90)"><rect width="300" height="190" rx="24" fill="#E5484D" stroke="#3B2116" stroke-width="6"/>
+            <text x="150" y="52" text-anchor="middle" font-family="Nunito Sans,Arial" font-weight="900" font-size="28" fill="#fff">MAKEY MAKEY</text>
+            <rect x="30" y="140" width="240" height="34" rx="8" fill="#C9C2B8" stroke="#3B2116" stroke-width="4"/>
+            <text x="150" y="165" text-anchor="middle" font-family="Nunito Sans,Arial" font-weight="900" font-size="22" fill="#3B2116">EARTH</text>
+            <g fill="#fff" stroke="#3B2116" stroke-width="4"><circle cx="80" cy="96" r="22"/><circle cx="150" cy="96" r="22"/><circle cx="220" cy="96" r="22"/></g></g>
+          <text x="710" y="340" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="40" fill="#3B2116">The lab</text>
+        </svg>`;
+        later(() => sc.querySelector('#wire').animate([{ strokeDashoffset:520 }, { strokeDashoffset:0 }], { duration:1400, fill:'forwards', easing:'ease-in-out' }), 600);
+      } },
+    { say:'Each food is a gross ingredient. The apple is Dragon Sparkles. The cucumber is Swamp Oil!', dur:8000, build(sc){
+        sc.innerHTML = `<div class="center big popin" style="top:60px">Our ingredients</div>` + tiles(220);
+        sc.querySelectorAll('.tile').forEach((t, k) => t.animate([{ transform:'translateY(40px) scale(.7)', opacity:0 }, { transform:'none', opacity:1 }], { duration:400, delay:k*140, fill:'backwards', easing:'ease-out' }));
+        [0, 3].forEach((i, k) => later(() => { sc.querySelectorAll('.tile').forEach(t => t.classList.toggle('lit', +t.dataset.i === i)); sfx('pop'); }, 2400 + k*2400));
+      } },
+    { say:'Touch one food to add a scoop. Then let go, and pass the strap. Ten scoops fills the flask!', dur:10500, build(sc){
+        sc.innerHTML = flask(90, 34, 310, 'f1', 0) + tiles(370, false) +
+          `<div class="abs big" style="left:420px;top:80px;width:800px;text-align:left">Brew it!</div>
+           <div class="abs" id="scoops" style="left:424px;top:160px;font:900 40px var(--sans);color:var(--ink-soft)">Scoops: 0 / 10</div>`;
+        const order = [0, 3, 2, 5, 4, 1, 3, 2, 0, 3];
+        const f1 = sc.querySelector('#f1');
+        order.forEach((i, k) => later(() => tap(i, { sound:'glug', then(){
+          setLevel(f1, (k + 1) / 10);
+          word(ING[i].word, ING[i].liq, 200 + Math.random()*60, 120);
+          sc.querySelector('#scoops').textContent = `Scoops: ${k+1} / 10`;
+          if (k === 9) { sc.querySelector('#scoops').textContent = 'Full!'; later(() => sfx('tada'), 300); }
+        } }), 800 + k*860));
+      } },
+    { say:'Next, stir it up! Touch any food eight times.', dur:7000, build(sc){
+        sc.innerHTML = flask(90, 34, 310, 'f2', 1, ELIXIR, true) + tiles(370, false) +
+          `<div class="abs big" style="left:420px;top:80px">Stir it up!</div>
+           <div class="stir-dots" style="left:424px;top:190px">${'<span></span>'.repeat(8)}</div>`;
+        const rod = sc.querySelector('.rod'), dots = sc.querySelectorAll('.stir-dots span');
+        for (let k = 0; k < 8; k++) later(() => tap(k % 6 === 5 ? 1 : [2, 4, 0, 3, 5, 1, 2, 4][k], { sound:'pop', then(){
+          rod.style.transform = `rotate(${k % 2 ? -10 : 10}deg)`; later(() => rod.style.transform = '', 180);
+          dots[k].classList.add('on');
+        } }), 700 + k*640);
+      } },
+    { say:'Then Dr. Cranium gives the elixir to John. Hands off, just watch. What do you think will happen?', dur:9000, build(sc){
+        sc.innerHTML = `<svg class="abs" style="left:110px;top:60px" width="1060" height="420" viewBox="0 0 760 300" aria-hidden="true">
+            ${JOHN}
+            <g id="spn"><rect x="40" y="178" width="200" height="15" rx="7" fill="#C9D0D6" stroke="#3B2116" stroke-width="3"/>
+              <ellipse cx="290" cy="186" rx="50" ry="26" fill="#C9D0D6" stroke="#3B2116" stroke-width="3"/><ellipse cx="292" cy="182" rx="38" ry="15" fill="${ELIXIR}"/></g>
+            <text id="qm" x="420" y="110" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="120" fill="#13805C" opacity="0">?</text>
+          </svg>`;
+        later(() => sc.querySelector('#spn').animate([{ transform:'translate(0,0)' }, { transform:'translate(170px,2px)' }], { duration:1800, fill:'forwards', easing:'ease-in-out' }), 1000);
+        later(() => { const q = sc.querySelector('#qm'); q.setAttribute('opacity', 1); q.animate([{ transform:'scale(.3)' }, { transform:'scale(1)' }], { duration:400, easing:'ease-out' }); q.style.transformOrigin = '420px 80px'; sfx('hmm'); }, 4200);
+      } },
+    { say:'Last, name the disease! Each touch stops one word wheel.', dur:8500, build(sc){
+        const R = [['Chocolate','Fudgy','Gooey','Cocoa','Sticky','Melty'], ['Tooth','Tongue','Tummy','Lip','Belly','Burp'], ['Fever','Flu','Pox','Hiccups','Wobbles','-itis']];
+        const PICK = ['Gooey', 'Tummy', 'Wobbles'];
+        sc.innerHTML = `<div class="center big" style="top:24px">Name the disease!</div>` +
+          [0, 1, 2].map(k => `<div class="reel" style="left:${235 + k*280}px;top:120px"></div>`).join('') +
+          `<div class="center" id="nm" style="top:258px;font:800 52px var(--serif);color:var(--mint-deep)"></div>` + tiles(370, false);
+        const reels = [...sc.querySelectorAll('.reel')]; let stopped = 0;
+        const spin = setInterval(() => { for (let k = stopped; k < 3; k++) reels[k].textContent = R[k][Math.floor(Math.random()*6)]; sfx('tick'); }, 100);
+        timers.push({ clear: () => clearInterval(spin) });
+        [2, 5, 3].forEach((i, k) => later(() => tap(i, { sound:'stop', then(){
+          stopped = k + 1; reels[k].textContent = PICK[k]; reels[k].classList.add('stop');
+          if (k === 2) { clearInterval(spin); sc.querySelector('#nm').textContent = 'Gooey Tummy Wobbles!'; sc.querySelector('#nm').classList.add('popin'); later(() => sfx('tada'), 200); }
+        } }), 1800 + k*1300));
+      } },
+    { say:'Then Dr. Cranium makes it official, with YOUR name on it!', dur:6000, build(sc){
+        sc.innerHTML = `<div class="cert popin"><h3>Official Diagnosis</h3>
+          <div class="row"><b>Patient</b><span>Your name here!</span></div>
+          <div class="row"><b>Disease</b><span>Gooey Tummy Wobbles</span></div>
+          <div class="row"><b>Signed</b><span style="font-style:italic;font-size:28px;color:var(--ink-soft)">Dr. Cranium</span></div>
+          <div class="stamp" id="stamp" style="opacity:0">OFFICIAL!</div></div>`;
+        later(() => { const s = sc.querySelector('#stamp'); s.style.opacity = 1; s.animate([{ transform:'rotate(-12deg) scale(2.2)', opacity:0 }, { transform:'rotate(-12deg) scale(1)', opacity:1 }], { duration:300, easing:'ease-in' }); sfx('stop'); }, 1800);
+      } },
+    { say:'Lab rules: wear the strap. Touch one food, then let go. And do not eat the lab food!', dur:8500, build(sc){
+        const cards = [
+          ['strawberry', 'Wear the strap', '<svg viewBox="0 0 150 150"><ellipse cx="75" cy="80" rx="62" ry="32" fill="#2b2b2b" stroke="#3B2116" stroke-width="5"/><ellipse cx="75" cy="80" rx="44" ry="16" fill="#FFD9B8"/><rect x="58" y="30" width="34" height="26" rx="5" fill="#bfbfbf" stroke="#3B2116" stroke-width="4"/></svg>'],
+          ['lemon', 'One touch, then let go', '<svg viewBox="0 0 80 100"><use href="#hand"/></svg>'],
+          ['blueberry', 'Don\'t eat the lab food!', `<svg viewBox="0 0 40 40"><use href="#fruit-${fruits[0]}"/><path d="M4 36 L36 4" stroke="#E5484D" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#E5484D" stroke-width="3.5"/></svg>`],
+        ];
+        sc.innerHTML = `<div class="center big" style="top:24px">Lab rules</div>` + cards.map(([c, t, svg], k) =>
+          `<div class="card3" style="left:${110 + k*370}px;top:130px;--c-soft:var(--${c}-soft);--c-deep:var(--${c}-deep)">${svg}<div>${t}</div></div>`).join('');
+        sc.querySelectorAll('.card3').forEach((c, k) => c.animate([{ transform:'scale(.5)', opacity:0 }, { transform:'none', opacity:1 }], { duration:400, delay:600 + k*2000, fill:'backwards', easing:'ease-out' }));
+        [0, 1, 2].forEach(k => later(() => sfx('pop'), 600 + k*2000));
+      } },
+    { say:'Ready, doctors? Let\'s brew!', dur:4500, build(sc){
+        sc.innerHTML = flask(140, 70, 420, 'f9', .9) + `<div class="abs huge popin" style="left:520px;top:170px;width:720px;text-align:left">Ready, doctors?<br>Let's brew!</div>`;
+        sc.querySelector('#f9').classList.add('bob');
+        later(() => sfx('tada'), 400);
+      } },
+  ];
+
+  /* ---------- player ---------- */
+  let idx = 0, playing = false, voiceOn = true, timers = [], sceneStart = 0, sceneTimer = null, spoken = true, timeUp = false, raf = 0;
+  const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push({ clear: () => clearTimeout(id) }); return id; };
+  const clearTimers = () => { timers.forEach(t => t.clear()); timers = []; clearTimeout(sceneTimer); };
+
+  const dotsEl = $('dots');
+  dotsEl.innerHTML = SCENES.map(() => '<span><i></i></span>').join('');
+  function paintDots(){
+    [...dotsEl.children].forEach((d, k) => { d.classList.toggle('done', k < idx); d.firstChild.style.width = k < idx ? '100%' : '0'; });
+  }
+  function progress(){
+    cancelAnimationFrame(raf);
+    const d = dotsEl.children[idx]?.firstChild; if (!d) return;
+    const step = () => { d.style.width = Math.min(100, (performance.now() - sceneStart) / SCENES[idx].dur * 100) + '%'; if (playing) raf = requestAnimationFrame(step); };
+    step();
+  }
+
+  function speak(text){
+    spoken = true;
+    if (!voiceOn || !('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/\bYOUR\b/g, 'your').replace(/\bYOU\b/g, 'you'));
+    u.rate = .92; u.pitch = 1.05;
+    const v = speechSynthesis.getVoices().find(v => /^en[-_]US/i.test(v.lang) && /Samantha|Google US|Aria|Jenny/i.test(v.name)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
+    if (v) u.voice = v;
+    spoken = false;
+    u.onend = u.onerror = () => { spoken = true; maybeAdvance(); };
+    later(() => { spoken = true; maybeAdvance(); }, SCENES[idx].dur + 9000);   // in case the voice never reports back
+    speechSynthesis.speak(u);
+  }
+  function maybeAdvance(){
+    if (!playing || !timeUp || !spoken) return;
+    if (idx < SCENES.length - 1) show(idx + 1);
+    else { playing = false; $('bPlay').textContent = 'Watch again'; paintDots(); dotsEl.children[idx].firstChild.style.width = '100%'; }
+  }
+  function show(i){
+    clearTimers();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    idx = Math.max(0, Math.min(SCENES.length - 1, i));
+    const s = SCENES[idx], sc = $('scene');
+    sc.innerHTML = '';
+    s.build(sc);
+    const cap = $('cap'); cap.textContent = s.say; cap.classList.remove('popin'); void cap.offsetWidth; cap.classList.add('popin');
+    paintDots();
+    sceneStart = performance.now(); timeUp = false;
+    if (playing) {
+      speak(s.say);
+      sceneTimer = setTimeout(() => { timeUp = true; maybeAdvance(); }, s.dur);
+      $('bPlay').textContent = 'Pause';
+    }
+    progress();
+  }
+  function pause(){
+    playing = false; clearTimers();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    $('bPlay').textContent = 'Play';
+    $('scene').getAnimations({ subtree:true }).forEach(a => a.pause());
+  }
+  function play(){
+    audio();
+    if (idx === SCENES.length - 1 && $('bPlay').textContent === 'Watch again') idx = 0;
+    playing = true; show(idx);   // replays the current scene from its start
+  }
+  $('bStart').addEventListener('click', () => { voiceOn = $('voiceBox').checked; $('bVoice').textContent = `Voice: ${voiceOn ? 'on' : 'off'}`; $('bVoice').classList.toggle('off', !voiceOn); $('start').hidden = true; play(); });
+  $('bPlay').addEventListener('click', () => playing ? pause() : play());
+  $('bPrev').addEventListener('click', () => show(idx - 1));
+  $('bNext').addEventListener('click', () => show(idx + 1));
+  function toggleVoice(){
+    voiceOn = !voiceOn; $('bVoice').textContent = `Voice: ${voiceOn ? 'on' : 'off'}`; $('bVoice').classList.toggle('off', !voiceOn);
+    if (!voiceOn && 'speechSynthesis' in window) { speechSynthesis.cancel(); spoken = true; maybeAdvance(); }
+  }
+  $('bVoice').addEventListener('click', toggleVoice);
+  document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) b.blur(); });
+  addEventListener('keydown', e => {
+    if (!$('start').hidden) { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); $('bStart').click(); } return; }
+    if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+    else if (e.key === 'ArrowRight') show(idx + 1);
+    else if (e.key === 'ArrowLeft') show(idx - 1);
+    else if (e.code === 'KeyV') toggleVoice();
+  });
+  if ('speechSynthesis' in window) speechSynthesis.getVoices();   // warm up the voice list
+
+  window.__show = { show, play, pause, state: () => ({ idx, playing, voiceOn }), SCENES };
+  show(0);
+})();
+</script>
+</body>
+</html>

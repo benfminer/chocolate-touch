@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elixir Lab: Teacher Setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito+Sans:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="candy.css">
+<style>
+  /* Teacher setup sheet for elixir-lab.html. Page 1: setup + running it. Page 2 (optional): ingredient place cards. US Letter. */
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:#e9e1d6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:letter;margin:0.35in}
+  .page{width:7.8in;min-height:10.3in;margin:24px auto;padding:0.1in;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+  @media print{
+    body{background:#fff}
+    .page{margin:0;box-shadow:none;width:auto;min-height:auto;page-break-after:always;break-after:page}
+    .page:last-of-type{page-break-after:auto;break-after:auto}
+    .noprint{display:none}
+  }
+  .noprint{max-width:7.6in;margin:20px auto 0;font-weight:800;font-size:16px;background:var(--lemon-soft);border:var(--stroke);border-radius:14px;padding:12px 16px}
+  h1{font:800 32px/1.05 var(--serif);margin:0;color:var(--choc)}
+  h2{font:800 18px var(--serif);margin:9px 0 3px;color:var(--mint-deep)}
+  .kicker{font-weight:900;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-soft)}
+  p,li,td{font-size:13px;line-height:1.4}
+  p{margin:3px 0}
+  ol,ul{margin:4px 0;padding-left:22px}
+  li{margin:2px 0}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .check li{list-style:none;position:relative;padding-left:4px}
+  .check li::before{content:"";position:absolute;left:-22px;top:3px;width:13px;height:13px;border:2.5px solid var(--ink);border-radius:4px}
+  kbd{font:900 12.5px var(--sans);background:var(--paper2);border:2px solid var(--ink);border-radius:6px;padding:0 5px}
+  table{width:100%;border-collapse:collapse}
+  table.wire td,table.wire th{border:2px solid var(--ink);padding:2px 6px;text-align:left;font-size:12.5px}
+  table.wire th{background:var(--paper2);font-weight:900}
+  table.wire svg{width:22px;height:22px;vertical-align:-6px;margin-right:4px}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);vertical-align:-1px;margin-right:5px}
+  table.trouble td{border-top:2px solid var(--line);padding:3px 6px 3px 0;vertical-align:top;font-size:13px}
+  table.trouble td:first-child{font-weight:900;width:36%}
+  .box{border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;margin-top:10px}
+  .tip{background:var(--lemon-soft)}
+  .say{background:var(--mint-soft)}
+  .steprow{display:flex;gap:8px;align-items:baseline;margin:4px 0}
+  .steprow b.n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--mint);border:2px solid var(--ink);font:900 12px/18px var(--sans);text-align:center}
+  .steprow div{font-size:13px;line-height:1.4}
+
+  /* page 2: place cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;margin-top:10px}
+  .card{height:2.8in;border:2px dashed #9b8a7a;padding:12px;display:flex;align-items:center;justify-content:center}
+  .card .in{width:100%;height:100%;border:4px solid var(--ink);border-radius:20px;background:var(--c-soft);display:flex;flex-direction:column;
+            align-items:center;justify-content:center;position:relative;gap:4px}
+  .card .drop{position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--liq);border:4px solid var(--ink)}
+  .card svg{width:1.05in;height:1.05in}
+  .card .nm{font:800 34px/1 var(--serif);color:var(--c-deep);text-align:center}
+  .card .food{font:800 16px var(--sans);color:var(--ink-soft)}
+  .card .pad{margin-top:4px;font:900 16px var(--sans);background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px}
+</style>
+</head>
+<body>
+<div class="noprint">Press <b>Cmd+P</b> to print. Page 1 is the setup sheet. Page 2 (optional) is cut-apart ingredient cards for the chopping board.</div>
+
+<!-- ============ PAGE 1 ============ -->
+<section class="page">
+  <h1>Elixir Lab setup: before the kids arrive</h1>
+
+  <div class="cols">
+    <div>
+      <h2 style="margin-top:6px">Setup checklist (10 min)</h2>
+      <ol class="check">
+        <li>Cut the food fresh, pat it dry, and line it up on the chopping board in the order below, a finger's width apart.</li>
+        <li>Clip each food to its pad (table below). Wrist strap clip goes on <b>Earth</b>. Plug the Makey Makey into the computer.</li>
+        <li>Open <b>benfminer.github.io/chocolate-touch</b>. Play the <b>How It Works</b> show for the kids first (about 80 seconds).</li>
+        <li>Open <b>Dr. Cranium's Elixir Lab</b>. Press ⛶ for full screen. Turn the volume up. Click once anywhere on the page.</li>
+        <li>Put on the strap and touch each food: each adds a scoop. Pictures don't match? Press ⚙, tap <b>Change food</b>.</li>
+        <li><b>Park the mouse pointer</b> in empty space, not on a button. The Click pad clicks wherever the pointer is.</li>
+        <li>Put the <b>How to Play</b> sheet (and the page 2 cards, if you like) on the table. Reload the lab so the flask is empty.</li>
+      </ol>
+
+      <h2>Wiring</h2>
+      <table class="wire">
+        <tr><th>Pad</th><th>Food</th><th>Ingredient on screen</th></tr>
+        <tbody id="wireRows"></tbody>
+      </table>
+      <p style="margin-top:4px">Same wiring as Fruit Piano (diagram: Fruit Piano setup pack, page 1).</p>
+    </div>
+
+    <div>
+      <h2 style="margin-top:6px">How a round goes (8 to 10 min)</h2>
+      <div class="steprow"><b class="n">1</b><div><b>Brew.</b> Pass the strap. Each kid touches one food, then passes. 10 scoops fills it. You can stir early after 3 scoops.</div></div>
+      <div class="steprow"><b class="n">2</b><div><b>Stir.</b> Any food, 8 touches. Good for one kid, or a fast pass-around.</div></div>
+      <div class="steprow"><b class="n">3</b><div><b>Give it to John.</b> Hands off. Before you press the button, ask: <i>"What do you think will happen?"</i></div></div>
+      <div class="steprow"><b class="n">4</b><div><b>Name it.</b> Three touches stop three word wheels. Spin again if they want a different name.</div></div>
+      <div class="steprow"><b class="n">5</b><div><b>Make it official.</b> Click the patient line and type the kid's name. Press <b>Read it out loud</b>. Then <b>Brew again</b> for the next group.</div></div>
+
+      <div class="box say">
+        <b>Say out loud:</b> Dr. Cranium said his elixir "never fails." Then the medicine <i>and</i> the spoon turned to chocolate, and he named it "Cranium's disease." Today we name our own.
+      </div>
+
+      <h2>Teacher keys</h2>
+      <table class="trouble">
+        <tr><td><kbd>Enter</kbd></td><td>Go to the next step.</td></tr>
+        <tr><td><kbd>T</kbd> (secret)</td><td>Fake-out before step 3: "Is it working?"... then chocolate anyway. Tiny dot bottom-right: solid = armed.</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Read the certificate out loud.</td></tr>
+      </table>
+
+      <h2>If something goes wrong</h2>
+      <table class="trouble">
+        <tr><td>No food works</td><td>Strap snug on bare skin? Strap clip on Earth? Click the page once. USB in?</td></tr>
+        <tr><td>One food doesn't work</td><td>Push the clip in deeper, cut a fresh piece, or use the spare clip.</td></tr>
+        <tr><td>Two scoops at once</td><td>Foods are touching, or juice connects them. Spread out and wipe the board.</td></tr>
+        <tr><td>Screen jumps a step by itself</td><td>The Click pad is clicking a button. Move the pointer to empty space.</td></tr>
+        <tr><td>No sound</td><td>Volume up, then click the page once.</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 2 ============ -->
+<section class="page">
+  <h1>Elixir Lab ingredient cards (optional)</h1>
+  <p>Cut on the dashed lines. Stand one in front of each food so the board matches the screen.</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="fruit-apple">
+      <path d="M20 12 Q21 5 25 3" fill="none" stroke="#5A3420" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 9 Q30 2 34 7 Q28 12 22 9z" fill="#2FA36B" stroke="#3B2116" stroke-width="1.5"/>
+      <path d="M20 11c-3-3-9-4-13 0-5 5-3 15 1 20 3 4 6 6 9 4 2-1 4-1 6 0 3 2 6 0 9-4 4-5 6-15 1-20-4-4-10-3-13 0z" fill="#FF5C7A" stroke="#3B2116" stroke-width="2.2"/>
+      <path d="M11 17 Q10 22 12 26" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+    </g>
+    <g id="fruit-banana">
+      <path d="M8 6 L13 6 L12.5 11 L9 11z" fill="#5A3420" stroke="#3B2116" stroke-width="1.2"/>
+      <path d="M9 10 Q5 28 21 34 Q31 37 37 29 Q28 30 21 26 Q13 21 13 10z" fill="#FFD84A" stroke="#3B2116" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M11 16 Q12 25 20 29" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
+      <path d="M37 29 L38 31" stroke="#3B2116" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g id="fruit-grapes">
+      <path d="M21 11 Q21 5 24 3" fill="none" stroke="#5A3420" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M22 8 Q29 2 34 6 Q28 11 22 8z" fill="#2FA36B" stroke="#3B2116" stroke-width="1.4"/>
+      <g fill="#9B6BF2" stroke="#3B2116" stroke-width="1.8">
+        <circle cx="13" cy="15" r="5.2"/><circle cx="21.5" cy="14" r="5.2"/><circle cx="30" cy="15" r="5.2"/>
+        <circle cx="17" cy="23" r="5.2"/><circle cx="26" cy="23" r="5.2"/><circle cx="21.5" cy="31" r="5.2"/>
+      </g>
+      <g fill="#fff" opacity=".55"><circle cx="11.5" cy="13.5" r="1.5"/><circle cx="20" cy="12.5" r="1.5"/><circle cx="15.5" cy="21.5" r="1.5"/></g>
+    </g>
+    <g id="fruit-cucumber">
+      <ellipse cx="17" cy="17" rx="15" ry="6.5" transform="rotate(-35 17 17)" fill="#3C9A4E" stroke="#3B2116" stroke-width="2.2"/>
+      <path d="M8 21 Q15 15 24 9" fill="none" stroke="#8FD48A" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      <g fill="#1F6B32"><circle cx="12" cy="16" r="1"/><circle cx="20" cy="14" r="1"/><circle cx="16" cy="22" r="1"/><circle cx="25" cy="15" r="1"/></g>
+      <circle cx="29" cy="29" r="8.5" fill="#3C9A4E" stroke="#3B2116" stroke-width="2"/>
+      <circle cx="29" cy="29" r="6.3" fill="#D4F2C6"/>
+      <g fill="#F4FBEF" stroke="#8DBF7E" stroke-width=".8"><ellipse cx="29" cy="26.3" rx="1" ry="1.6"/><ellipse cx="26.6" cy="30.4" rx="1" ry="1.6" transform="rotate(60 26.6 30.4)"/><ellipse cx="31.4" cy="30.4" rx="1" ry="1.6" transform="rotate(-60 31.4 30.4)"/></g>
+    </g>
+    <g id="fruit-jicama">
+      <path d="M19 9 L20 3 L22 9" fill="#8B5534" stroke="#3B2116" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M20 8 C30 8 35 15 34 22 C33 30 26 34 21 35 C21 37 20 38 18 39 C18 37 18 36 17 35 C11 33 6 28 6 21 C6 14 11 8 20 8z" fill="#C9A27A" stroke="#3B2116" stroke-width="2.2"/>
+      <path d="M11 16 Q13 13 16 12" fill="none" stroke="#3B2116" stroke-width="1.2" opacity=".4" stroke-linecap="round"/>
+      <path d="M22 15 L33 20 C33 27 29 31 23 32 Z" fill="#FFF8E8" stroke="#3B2116" stroke-width="1.8" stroke-linejoin="round"/>
+    </g>
+    <g id="fruit-carrots">
+      <path d="M22 12 C17 4 13 3 11 5 C14 6 17 9 20 13" fill="#5DBB4F" stroke="#3B2116" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M24 11 C24 4 27 2 30 3 C28 6 27 9 26 13" fill="#3C9A4E" stroke="#3B2116" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M26 13 C32 7 36 8 37 10 C34 11 31 13 28 16" fill="#5DBB4F" stroke="#3B2116" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M19 13 C24 10 31 14 30 19 L9 37 C7 38 6 37 7 35 Z" fill="#FF8A3D" stroke="#3B2116" stroke-width="2.2" stroke-linejoin="round"/>
+      <g fill="none" stroke="#C9561A" stroke-width="1.3" stroke-linecap="round"><path d="M18 19 L22 21"/><path d="M14 25 L18 27"/><path d="M11 31 L14 32"/><path d="M23 17 L26 18"/></g>
+    </g>
+  </defs>
+</svg>
+
+<script>
+  // Matches elixir-lab.html: same pads, ingredients and colors. Food pictures use this browser's saved setup if there is one.
+  const FRUITS = ['apple', 'grapes', 'banana', 'cucumber', 'jicama', 'carrots'];
+  const NAMES = { apple:'Apple', banana:'Banana', grapes:'Grapes', cucumber:'Cucumber', jicama:'Jicama', carrots:'Carrot' };
+  const PADS = ['← Left', '↑ Up', '→ Right', '↓ Down', 'Space', 'Click'];
+  const ING = [
+    { name:'Dragon Sparkles', c:'strawberry', liq:'#E8505B' },
+    { name:'Pumpkin Goo',     c:'orange',     liq:'#F08A3A' },
+    { name:'Yellow Gloop',    c:'lemon',      liq:'#E6C02E' },
+    { name:'Swamp Oil',       c:'mint',       liq:'#5E8C31' },
+    { name:'Lightning Fizz',  c:'blueberry',  liq:'#4D8DF7' },
+    { name:'Frog Burps',      c:'grape',      liq:'#8E5FD8' },
+  ];
+  let fruits = [...FRUITS];
+  try { const s = JSON.parse(localStorage.getItem('fp-fruits')); if (Array.isArray(s) && s.length === 6 && s.every(f => FRUITS.includes(f))) fruits = s; } catch (e) {}
+  const pic = f => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#fruit-${f}"/></svg>`;
+  document.getElementById('wireRows').innerHTML = ING.map((g, i) =>
+    `<tr><td><b>${PADS[i]}</b></td><td>${pic(fruits[i])}${NAMES[fruits[i]]}</td><td><span class="sw" style="background:${g.liq}"></span>${g.name}</td></tr>`).join('') +
+    `<tr><td><b>Earth</b></td><td colspan="2">Wrist strap (its own clip, so you still have a spare)</td></tr>`;
+  document.getElementById('cards').innerHTML = ING.map((g, i) => `
+    <div class="card"><div class="in" style="--c-soft:var(--${g.c}-soft);--c-deep:var(--${g.c}-deep);--liq:${g.liq}">
+      <div class="drop"></div>
+      ${pic(fruits[i])}
+      <div class="nm">${g.name}</div>
+      <div class="food">(the ${NAMES[fruits[i]].toLowerCase()})</div>
+      <div class="pad">${PADS[i]}</div>
+    </div></div>`).join('');
+</script>
+</body>
+</html>
