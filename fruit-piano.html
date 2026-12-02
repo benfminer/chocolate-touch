@@ -184,7 +184,7 @@
     <li><b>Earth</b> goes to the player. Easiest: clip a grounding wrist strap onto Earth and have the player wear it snug on bare skin (gray side in). That frees up all 7 alligator clips for food and a spare.</li>
     <li>6 clips go to the fruit: <b>Left, Up, Right, Down, Space, Click</b>. Line the fruit up in that order, low note to high note.</li>
     <li>Press ⚙ to test each fruit and make the screen match your real fruit.</li>
-    <li><b>Click fruit:</b> the Makey Makey clicks wherever the mouse pointer is. Park the pointer in an empty spot (like the middle of the screen), not on a button or the Home link.</li>
+    <li><b>Click fruit:</b> the Makey Makey clicks wherever the mouse pointer is. Park the pointer anywhere on the keys or an empty spot, just not on a button or the Home link.</li>
     <li>If you have a jumper wire, the <b>W</b> pin on the back can be the 6th fruit instead of Click.</li>
   </ul>
   <h3>Modes</h3>
@@ -589,9 +589,10 @@
     if (e.target.closest('button, a, .over, #focusNag')) return;
     const k = e.target.closest('.key');
     let i = null;
-    if (k) i = +k.dataset.i;
-    // the Makey Makey "Click" pad arrives as a mouse click wherever the pointer is parked
-    else if (e.pointerType === 'mouse' && e.button === 0) i = 5;
+    // the Makey Makey "Click" pad arrives as a mouse click wherever the pointer is parked,
+    // so a mouse click is always fruit 6, even if the pointer is resting on another key
+    if (e.pointerType === 'mouse') { if (e.button === 0) i = 5; }
+    else if (k) i = +k.dataset.i;
     if (i === null) return;
     e.preventDefault();
     held.set(e.pointerId, i);
