@@ -77,6 +77,11 @@
   .card .sub{font-weight:800;font-size:21px;color:var(--ink-soft);margin-top:6px}
   #scene{display:block;width:760px;height:330px;margin:0 auto;overflow:visible}
   #spoon{transform-box:fill-box;transform-origin:center}
+  #john{transform-box:fill-box;transform-origin:50% 100%}
+  #chinDrip{transform-box:fill-box;transform-origin:50% 0}
+  #mouthRing{opacity:0;transition:opacity .3s}
+  #mouthRing.on{opacity:1;animation:ringPulse 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes ringPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
   .piece{transform-box:fill-box;transform-origin:center}
   #spoonCap{font:800 30px/1.15 var(--serif);color:var(--choc);min-height:36px}
   #bubble{transition:opacity .25s}
@@ -104,8 +109,10 @@
   .panel kbd{font:900 15px var(--sans);background:var(--paper2);border:2px solid var(--ink);border-radius:6px;padding:1px 6px}
   .panel .row{display:flex;gap:14px;margin-top:18px;flex-wrap:wrap}
   #status{margin-top:12px;font-weight:800;color:var(--ink-soft);min-height:26px}
-  #tell{position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line);z-index:25}
+  /* only flashes for a second when T is pressed, so nothing on screen gives the secret away */
+  #tell{position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line);z-index:25;opacity:0;transition:opacity .4s}
   #tell.on{background:var(--ink-soft);border-color:var(--ink-soft)}
+  #tell.flash{opacity:1;transition:none}
 
   @keyframes wave{from{transform:translateX(0)}to{transform:translateX(-100px)}}
   @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-280px);opacity:0}}
@@ -166,7 +173,8 @@
           <rect x="530" y="230" width="150" height="62" rx="30" fill="#4D8DF7" stroke="#3B2116" stroke-width="4"/>
           <circle cx="605" cy="140" r="92" fill="#FFD9B8" stroke="#3B2116" stroke-width="4"/>
           <path d="M515 128 C520 60 580 38 625 46 C665 52 700 80 697 128 C680 96 650 84 620 92 C590 70 545 88 515 128Z" fill="#8B5534" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>
-          <circle cx="572" cy="128" r="9" fill="#3B2116"/><circle cx="638" cy="128" r="9" fill="#3B2116"/>
+          <circle id="eyeL" cx="572" cy="128" r="9" fill="#3B2116"/><circle id="eyeR" cx="638" cy="128" r="9" fill="#3B2116"/>
+          <path id="eyesShut" d="M561 119 L580 128 L561 137 M649 119 L630 128 L649 137" stroke="#3B2116" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
           <path d="M558 108 Q572 100 584 108M626 108 Q640 100 652 108" stroke="#3B2116" stroke-width="4" fill="none" stroke-linecap="round"/>
           <!-- chocolate streaks from the party -->
           <path d="M540 160 q8 -6 16 2 q4 14 -6 18 q-12 -2 -10 -20z" fill="#8B5534" opacity=".85"/>
@@ -175,6 +183,8 @@
           <ellipse id="cheekR" cx="654" cy="158" rx="16" ry="9" fill="#FF5C7A" opacity="0"/>
           <ellipse id="mouth" cx="605" cy="186" rx="22" ry="20" fill="#7A2E2E" stroke="#3B2116" stroke-width="4"/>
           <path id="mouthShut" d="M584 186 Q605 196 626 186" stroke="#3B2116" stroke-width="5" fill="none" stroke-linecap="round" opacity="0"/>
+          <path id="chinDrip" d="M610 200 q6 0 6 7 v10 q0 6 -6 6 q-6 0 -6 -6 v-10 q0 -7 6 -7z" fill="#5A3420" stroke="#3B2116" stroke-width="2" opacity="0"/>
+          <circle id="mouthRing" cx="605" cy="186" r="44" fill="none" stroke="#3CCB9A" stroke-width="6" stroke-dasharray="14 10"/>
         </g>
         <!-- speech bubble -->
         <g id="bubble" opacity="0">
@@ -189,6 +199,14 @@
             <ellipse cx="290" cy="186" rx="50" ry="26" fill="#C9D0D6" stroke="#3B2116" stroke-width="3"/>
             <ellipse id="spoonLiq" cx="292" cy="182" rx="38" ry="15" fill="#7FA33A"/>
           </g>
+        </g>
+        <!-- Dr. Cranium's flask pours into the spoon -->
+        <rect id="stream" x="296" y="110" width="10" height="0" rx="5"/>
+        <g id="pourFlask" transform="translate(337 73)" opacity="0">
+          <rect x="-13" y="-56" width="26" height="9" rx="4" fill="#FFFFFF" stroke="#3B2116" stroke-width="4"/>
+          <rect x="-9" y="-48" width="18" height="26" fill="#FFFFFF" stroke="#3B2116" stroke-width="4"/>
+          <circle cx="0" cy="6" r="30" fill="#FFFFFF" stroke="#3B2116" stroke-width="4"/>
+          <circle id="pourLiq" cx="0" cy="12" r="22"/>
         </g>
         <g id="drops"></g>
       </svg>
@@ -243,13 +261,13 @@
     <ul>
       <li><b>1 Catch:</b> grab 10 ingredients. Touching a chocolate bar loses a scoop.</li>
       <li><b>2 Stir:</b> wave your hands fast until the bar fills.</li>
-      <li><b>3 Give it to John:</b> just watch.</li>
+      <li><b>3 Give it to John:</b> Dr. Cranium pours, then a kid moves a hand to steer the spoon into John's mouth (he wiggles). Nobody gets it in 20 seconds? The spoon does it by itself. <kbd>Enter</kbd> feeds him right away.</li>
       <li><b>4 Name it:</b> hold a hand on STOP to stop each word wheel.</li>
       <li>Buttons sit on the left and right sides at shoulder height, so hands resting at your sides never press them. Reach out and hold a hand on one until the ring fills (about 1 second). Take your hand away before pressing again. A mouse click or a tap works too.</li>
     </ul>
     <h3>Teacher keys</h3>
     <ul>
-      <li><kbd>Enter</kbd> next step &nbsp; <kbd>T</kbd> secret fake-out before step 3 (dot bottom-right = armed) &nbsp; <kbd>R</kbd> read the certificate</li>
+      <li><kbd>Enter</kbd> next step &nbsp; <kbd>T</kbd> force the fake-out on the next spoon (it already happens on its own about 1 run in 3; the bottom-right dot flashes filled = forced, hollow = back to random) &nbsp; <kbd>R</kbd> read the certificate</li>
       <li><kbd>-</kbd> / <kbd>=</kbd> slower / faster falling &nbsp; <kbd>Space</kbd> pause the falling</li>
     </ul>
     <div class="row"><button class="candy-btn" id="btnHelpClose">Got it</button></div>
@@ -347,7 +365,12 @@
   /* ---------- timers ---------- */
   let timers = [];
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
-  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; clearInterval(reelTimer); };
+  let gen = 0;   // bumps on every step change so running tweens stop
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; clearInterval(reelTimer); gen++; steer.on = false; };
+  // tween(ms, e => ...) calls back every frame with e going 0 to 1
+  function tween(ms, fn){ const my = gen, t0 = performance.now(); const step = now => { if (my !== gen) return; const e = Math.min(1, (now - t0)/ms); fn(e); if (e < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  const ease = e => e < .5 ? 2*e*e : 1 - Math.pow(-2*e + 2, 2)/2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   /* ---------- camera + hand tracking ---------- */
   const video = $('cam');
@@ -613,35 +636,141 @@
       c.animate([{ transform:'translate(0,0)' }, { transform:`translate(${dx*.6}px,${up}px)`, offset:.4 }, { transform:`translate(${dx}px,98px)` }], { duration:900 + Math.random()*300, easing:'ease-in', fill:'forwards' });
     }
   }
+  // the secret fake-out: a shuffle bag, so exactly 1 run in every 3 gets it (no streaks, never forgotten). T forces it next time.
+  let fakeBag = [];
+  function drawFake(){
+    if (S.armed) { setArmed(false); return true; }
+    if (!fakeBag.length) fakeBag = [true, false, false].sort(() => Math.random() - .5);
+    return fakeBag.pop();
+  }
+  const HOME = { x:290, y:186 }, MOUTH = { x:558, y:188 };   // spoon bowl center: start, and in John's mouth
+  const steer = { on:false, x:290, y:186, rot:0, t:0, jx:0, jy:0, fake:false };
+  function setSpoon(x, y, rot){ spoon().style.transform = `translate(${(x - HOME.x).toFixed(1)}px,${(y - HOME.y).toFixed(1)}px) rotate(${(rot || 0).toFixed(1)}deg)`; }
+  function setJohn(x, y){ steer.jx = x; steer.jy = y; $('john').style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+  function setEyes(mode){   // 'open' | 'shut' | 'wide'
+    ['eyeL', 'eyeR'].forEach(id => { $(id).style.opacity = mode === 'shut' ? 0 : 1; $(id).setAttribute('r', mode === 'wide' ? 13 : 9); });
+    $('eyesShut').style.opacity = mode === 'shut' ? 1 : 0;
+  }
+  function sceneToStage(x, y){ const r = stageRect($('scene')); return { x: r.x + x * r.w/760, y: r.y + y * r.h/330 }; }
+  function shake(px){ $('scene').animate([0, 1, -1, .7, -.5, 0].map((k, i) => ({ transform:`translate(${k*px}px,${(i % 2 ? -1 : 1)*k*px*.4}px)` })), { duration:420 }); }
+
   function spoonPlay(){
     $('pSpoon').hidden = false;
-    [spoon(), ...pieces()].forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.style.transform = ''; });
-    spoonColor('#C9D0D6'); $('spoonLiq').style.fill = mixColor(S.adds); $('drops').innerHTML = '';
-    ['cheekL', 'cheekR'].forEach(id => $(id).style.opacity = 0);
-    setMouth(true); say(''); cap('Dr. Cranium fills the spoon...');
-    const fake = S.armed; if (fake) setArmed(false);
-    const MOVE = 'translate(268px, 2px)';
-    sfx('glug');
-    later(() => { say('Must I?'); cap('"It will turn into chocolate!"'); }, 1400);
-    later(() => { say(''); cap('"Go on," says Dad. "Drink it down."'); }, 3100);
-    later(() => spoon().animate([{ transform:'translate(0,0)' }, { transform:MOVE }], { duration:900, easing:'ease-in-out', fill:'forwards' }), 4100);
-    later(() => setMouth(false), 5000);
-    let t = 5400;
-    if (fake) {
-      later(() => { sfx('magic'); ['cheekL', 'cheekR'].forEach(id => $(id).style.opacity = .7); cap('Wait... is it working? John looks better!'); }, t);
+    [spoon(), $('john'), $('scene'), $('chinDrip'), ...pieces()].forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.style.transform = ''; });
+    $('pourFlask').setAttribute('opacity', 0); $('pourFlask').setAttribute('transform', 'translate(337 73)'); $('stream').setAttribute('y', 110);
+    spoonColor('#C9D0D6'); $('drops').innerHTML = '';
+    const mix = mixColor(S.adds);
+    const liqEl = $('spoonLiq'); liqEl.style.fill = mix; liqEl.setAttribute('rx', 0); liqEl.setAttribute('ry', 0);
+    $('pourLiq').style.fill = mix; $('stream').style.fill = mix; $('stream').setAttribute('height', 0);
+    ['cheekL', 'cheekR', 'chinDrip'].forEach(id => $(id).style.opacity = 0);
+    $('mouthRing').classList.remove('on');
+    setJohn(0, 0); setEyes('open'); setMouth(true); say(''); setSpoon(HOME.x, HOME.y, 0);
+    steer.fake = drawFake();
+
+    // 1) Dr. Cranium tips his flask and pours the elixir into the spoon
+    cap('Dr. Cranium pours the elixir...');
+    const pf = $('pourFlask');
+    tween(550, e => { pf.setAttribute('opacity', Math.min(1, e*2)); pf.setAttribute('transform', `translate(337 73) rotate(${(-135*ease(e)).toFixed(1)})`); });
+    later(() => {
+      sfx('glug');
+      tween(260, e => $('stream').setAttribute('height', (60*e).toFixed(1)));
+      tween(1300, e => { liqEl.setAttribute('rx', (38*Math.min(1, e*1.2)).toFixed(1)); liqEl.setAttribute('ry', (15*Math.min(1, e*1.2)).toFixed(1)); $('pourLiq').setAttribute('r', (22*(1 - e*.7)).toFixed(1)); });
+    }, 550);
+    later(() => sfx('glug'), 1150);
+    later(() => {
+      tween(220, e => { $('stream').setAttribute('y', (110 + 60*e).toFixed(1)); $('stream').setAttribute('height', (60*(1 - e)).toFixed(1)); });
+      tween(500, e => { pf.setAttribute('opacity', 1 - e); pf.setAttribute('transform', `translate(337 73) rotate(${(-135*(1 - ease(e))).toFixed(1)})`); });
+    }, 1900);
+    later(() => { $('stream').setAttribute('y', 110); $('stream').setAttribute('height', 0); $('pourLiq').setAttribute('r', 22); }, 2500);
+
+    // 2) John doesn't want it
+    later(() => { say('Must I?'); cap('"It will turn into chocolate!"'); }, 2400);
+    later(() => { say(''); cap('"Go on," says Dad. "Drink it down."'); }, 3900);
+    // 3) a kid steers the spoon in
+    later(steerStart, 5100);
+  }
+
+  function steerStart(){
+    steer.on = true; steer.t = 0; steer.x = HOME.x; steer.y = HOME.y; steer.rot = 0;
+    $('mouthRing').classList.add('on');
+    cap('Your turn! Move your hand to steer the spoon into John\'s mouth.');
+    later(() => { if (steer.on) cap('He keeps wiggling! Follow his mouth...'); }, 9000);
+    later(() => { if (steer.on) { cap('Dr. Cranium will help...'); feed(true); } }, 20000);
+  }
+  // where a hand (or mouse / finger) is, in scene coordinates; picks whichever is closest to the spoon
+  function steerTarget(){
+    const r = stageRect($('scene')), now = performance.now(), cand = [];
+    hands.forEach(h => cand.push(h.palm));
+    pointers.forEach(p => { if (p.down || now - p.t < 1500) cand.push(p); });
+    let best = null, bd = 1e9;
+    cand.forEach(p => { const x = (p.x - r.x) * 760/r.w, y = (p.y - r.y) * 330/r.h, d = Math.hypot(x - steer.x, y - steer.y); if (d < bd) { bd = d; best = { x, y }; } });
+    return best;
+  }
+  function steerUpdate(dt){
+    steer.t += dt/1000;
+    setJohn(Math.sin(steer.t*1.3)*12, Math.sin(steer.t*2.1)*22);   // John wiggles away from the spoon
+    const p = steerTarget(), px = steer.x;
+    if (p) {
+      const k = Math.min(1, dt/90);
+      steer.x += (clamp(p.x, 60, 700) - steer.x)*k; steer.y += (clamp(p.y, 40, 300) - steer.y)*k;
+    }
+    const vx = (steer.x - px) / Math.max(1, dt) * 16;
+    steer.rot += (clamp(vx*1.6, -18, 18) - steer.rot)*.2;
+    setSpoon(steer.x, steer.y, steer.rot);
+    if (Math.hypot(steer.x - (MOUTH.x + steer.jx), steer.y - (MOUTH.y + steer.jy)) < 46) feed(false);
+  }
+
+  function feed(auto){
+    if (!steer.on && !auto) return;
+    steer.on = false;
+    $('mouthRing').classList.remove('on');
+    const sx = steer.x, sy = steer.y, sr = steer.rot, jx = steer.jx, jy = steer.jy, ms = auto ? 900 : 260;
+    tween(ms, e => { const k = ease(e); setJohn(jx*(1 - k), jy*(1 - k)); setSpoon(sx + (MOUTH.x - sx)*k, sy + (MOUTH.y - sy)*k, sr*(1 - k)); });
+    if (!auto) { sfx('sparkle'); const m = sceneToStage(400, 90); floatWord('Right in!', '#3CCB9A', m.x, m.y); }
+    later(react, ms + 40);
+  }
+
+  // 4) the polished reaction
+  function react(){
+    const MOVE = `translate(${MOUTH.x - HOME.x}px,${MOUTH.y - HOME.y}px) rotate(0deg)`;
+    setMouth(false); setEyes('shut'); sfx('glug');
+    $('john').animate([{ transform:'scale(1,1)' }, { transform:'scale(1.06,.93)', offset:.3 }, { transform:'scale(.97,1.04)', offset:.65 }, { transform:'scale(1,1)' }], { duration:650, easing:'ease-out' });
+    const m = sceneToStage(605, 40); floatWord('GULP!', '#FFC93C', m.x, m.y);
+    cap('Gulp!');
+    let t = 1000;
+    if (steer.fake) {
+      later(() => { setEyes('open'); sfx('magic'); ['cheekL', 'cheekR'].forEach(id => $(id).style.opacity = .7); cap('Wait... is it working? John looks better!'); }, t);
       t += 2600;
       later(() => cap('Hmm... uh oh.'), t - 700);
     }
-    later(() => { ['cheekL', 'cheekR'].forEach(id => $(id).style.opacity = 0); sfx('gloop'); $('spoonLiq').style.fill = CHOC; spoonColor(CHOC); cap('The medicine AND the spoon turned to chocolate!'); }, t);
-    later(() => { setMouth(true); sfx('splutter'); splutter(); }, t + 1500);
-    later(() => spoon().animate([{ transform:MOVE }, { transform:'translate(150px, 100px)' }], { duration:520, easing:'ease-in', fill:'forwards' }), t + 1900);
+    // chocolate creeps from the medicine, to the bowl, up the handle
     later(() => {
-      sfx('crack');
+      ['cheekL', 'cheekR'].forEach(id => $(id).style.opacity = 0);
+      setEyes('wide'); sfx('gloop');
+      $('spoonLiq').style.fill = CHOC;
+      cap('The medicine AND the spoon turned to chocolate!');
+    }, t);
+    ['pcBowl', 'pcHandleB', 'pcHandleA'].forEach((id, k) => later(() => {
+      $(id).querySelectorAll('rect, ellipse:not(#spoonLiq)').forEach(el => el.style.fill = CHOC);
+      $(id).animate([{ transform:'scale(1)' }, { transform:'scale(1.18)', offset:.4 }, { transform:'scale(1)' }], { duration:300, easing:'ease-out' });
+      sfx('tick'); blipChoc(k);
+    }, t + 350 + k*260));
+    later(() => {
+      setMouth(true); sfx('splutter'); splutter(); shake(10);
+      const d = $('chinDrip'); d.style.opacity = 1;
+      d.animate([{ transform:'scaleY(.3)' }, { transform:'scaleY(1.25)' }], { duration:900, easing:'ease-in', fill:'forwards' });
+      const w = sceneToStage(470, 70); floatWord('BLECH!', '#8B5534', w.x, w.y);
+    }, t + 1500);
+    later(() => spoon().animate([{ transform:MOVE }, { transform:'translate(150px, 100px) rotate(-20deg)' }], { duration:520, easing:'ease-in', fill:'forwards' }), t + 1900);
+    later(() => {
+      sfx('crack'); shake(16);
       [[-110, 0, -9], [-5, 1, 7], [80, -20, 12]].forEach(([dx, dy, r], k) => pieces()[k].animate([{ transform:'translate(0,0) rotate(0)' }, { transform:`translate(${dx*.5}px,${dy - 34}px) rotate(${r*.6}deg)`, offset:.4 }, { transform:`translate(${dx}px,${dy}px) rotate(${r}deg)` }], { duration:600, easing:'ease-out', fill:'forwards' }));
+      const c = sceneToStage(440, 230); floatWord('CRACK!', '#E5484D', c.x, c.y);
       cap('CRACK! It broke into pieces!');
     }, t + 2420);
-    later(() => { cap('"Mercy! I\'ve never seen anything like it!"'); airButtons([['Name the disease', () => setStep('name')]]); }, t + 3600);
+    later(() => { setEyes('open'); cap('"Mercy! I\'ve never seen anything like it!"'); airButtons([['Name the disease', () => setStep('name')]]); }, t + 3600);
   }
+  function blipChoc(k){ const a = audio(); if (a) blip(a.currentTime, 260 - k*50, .14); }
 
   /* 4 name it */
   let reelTimer = null;
@@ -695,7 +824,11 @@
     const u = new SpeechSynthesisUtterance(`Official diagnosis. Patient: ${who}. Disease: ${$('certDisease').textContent.replace(/-/g, '')}. Symptoms: everything this patient eats or drinks turns to chocolate. Elixir recipe: ${$('certMed').textContent}. Result: it turned to chocolate.`);
     u.rate = .9; speechSynthesis.speak(u);
   }
-  function setArmed(on){ S.armed = on; $('tell').classList.toggle('on', on); }
+  let tellTimer = 0;
+  function setArmed(on, flash){
+    S.armed = on; const t = $('tell'); t.classList.toggle('on', on);
+    if (flash) { t.classList.add('flash'); clearTimeout(tellTimer); tellTimer = setTimeout(() => t.classList.remove('flash'), 1000); }
+  }
 
   function label(txt, x, y, bad, fade){
     g.save(); g.globalAlpha = fade !== undefined ? Math.max(0, fade) : 1;
@@ -759,6 +892,7 @@
       for (let k = 0; k < 3; k++) { g.strokeStyle = ['#9DBE2E', '#3CCB9A', '#FFC93C'][k]; g.beginPath(); for (let a = 0; a < 9.5; a += .1) { const r = 12 + a*17; const px = Math.cos(a + k*2.09)*r, py = Math.sin(a + k*2.09)*r*.55; a === 0 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke(); }
       g.restore();
     } else motion = 0;
+    if (S.step === 'spoon' && steer.on) steerUpdate(dt);
     // hands: show kids what the camera sees
     hands.forEach(h => {
       g.fillStyle = 'rgba(255,255,255,.25)'; g.strokeStyle = 'rgba(59,33,22,.6)'; g.lineWidth = 3;
@@ -789,8 +923,8 @@
     if (e.target === $('patient')) { if (e.key === 'Enter' || e.key === 'Escape') $('patient').blur(); return; }
     if (e.key === 'Escape') { $('help').hidden = true; return; }
     if (S.step === 'start') return;
-    if (e.key === 'Enter') { e.preventDefault(); next(); }
-    else if (e.code === 'KeyT') setArmed(!S.armed);
+    if (e.key === 'Enter') { e.preventDefault(); if (S.step === 'spoon' && steer.on) feed(true); else next(); }
+    else if (e.code === 'KeyT') setArmed(!S.armed, true);
     else if (e.code === 'KeyR') { if (S.step === 'cert') readCert(); }
     else if (e.code === 'Space') { e.preventDefault(); S.paused = !S.paused; }
     else if (e.key === '-') S.speed = Math.max(.4, S.speed - .15);
@@ -798,7 +932,7 @@
   });
 
   // test hook for automated checks
-  window.__ar = { S, items, hands, setStep, next, begin, grab:(i) => grab(i), fakeHand(x, y){ testHands = true; hands.length = 0; if (x != null) hands.push({ pts:[0,1,2,3,4].map(k => ({ x:x + (k-2)*20, y:y - 40 })), palm:{ x, y }, size:80 }); } };
+  window.__ar = { S, items, hands, steer, feed, drawFake, setStep, next, begin, grab:(i) => grab(i), fakeHand(x, y){ testHands = true; hands.length = 0; if (x != null) hands.push({ pts:[0,1,2,3,4].map(k => ({ x:x + (k-2)*20, y:y - 40 })), palm:{ x, y }, size:80 }); } };
 </script>
 </body>
 </html>
