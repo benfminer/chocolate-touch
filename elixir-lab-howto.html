@@ -193,7 +193,7 @@
   // Same food order as the Elixir Lab and Fruit Piano (and the setup saved in this browser, if any).
   const FRUITS = ['apple', 'grapes', 'banana', 'cucumber', 'jicama', 'carrots'];
   const NAMES = { apple:'apple', banana:'banana', grapes:'grapes', cucumber:'cucumber', jicama:'jicama', carrots:'carrot' };
-  const ING = [['Dragon Sparkles','strawberry'], ['Pumpkin Goo','orange'], ['Yellow Gloop','lemon'], ['Swamp Oil','mint'], ['Lightning Fizz','blueberry'], ['Frog Burps','grape']];
+  const ING = [['Soap','strawberry'], ['Mud','orange'], ['Glue','lemon'], ['Oil','mint'], ['Ink','blueberry'], ['Paint','grape']];
   let fruits = [...FRUITS];
   try { const s = JSON.parse(localStorage.getItem('fp-fruits')); if (Array.isArray(s) && s.length === 6 && s.every(f => FRUITS.includes(f))) fruits = s; } catch (e) {}
   document.getElementById('chips').innerHTML = ING.map(([nm, c], i) =>

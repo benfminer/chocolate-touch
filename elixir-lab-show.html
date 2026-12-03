@@ -162,12 +162,12 @@
   const FRUITS = ['apple', 'grapes', 'banana', 'cucumber', 'jicama', 'carrots'];
   const NAMES = { apple:'apple', banana:'banana', grapes:'grapes', cucumber:'cucumber', jicama:'jicama', carrots:'carrot' };
   const ING = [
-    { name:'Dragon Sparkles', ui:'strawberry', liq:'#E8505B', word:'TWINKLE!' },
-    { name:'Pumpkin Goo',     ui:'orange',     liq:'#F08A3A', word:'SQUELCH!' },
-    { name:'Yellow Gloop',    ui:'lemon',      liq:'#E6C02E', word:'GLUG!' },
-    { name:'Swamp Oil',       ui:'mint',       liq:'#5E8C31', word:'DRIP!' },
-    { name:'Lightning Fizz',  ui:'blueberry',  liq:'#4D8DF7', word:'FIZZ!' },
-    { name:'Frog Burps',      ui:'grape',      liq:'#8E5FD8', word:'BURP!' },
+    { name:'Soap', ui:'strawberry', liq:'#F28DB8', word:'BUBBLES!' },
+    { name:'Mud', ui:'orange', liq:'#7A6248', word:'SPLAT!' },
+    { name:'Glue', ui:'lemon', liq:'#F4F1E6', word:'GLOOP!' },
+    { name:'Oil', ui:'mint', liq:'#9DBE2E', word:'SLURP!' },
+    { name:'Ink', ui:'blueberry', liq:'#2E3F8F', word:'DRIP!' },
+    { name:'Paint', ui:'grape', liq:'#E8505B', word:'SPLOSH!' },
   ];
   let fruits = [...FRUITS];
   try { const s = JSON.parse(localStorage.getItem('fp-fruits')); if (Array.isArray(s) && s.length === 6 && s.every(f => FRUITS.includes(f))) fruits = s; } catch (e) {}
@@ -291,10 +291,10 @@
         </svg>`;
         later(() => sc.querySelector('#wire').animate([{ strokeDashoffset:520 }, { strokeDashoffset:0 }], { duration:1400, fill:'forwards', easing:'ease-in-out' }), 600);
       } },
-    { say:'Each food is a gross ingredient. The apple is Dragon Sparkles. The cucumber is Swamp Oil!', dur:8000, build(sc){
+    { say:'Each food is a gross ingredient, just like Dr. Cranium\'s tonic: soap, mud, glue, oil, ink and paint. Yuck!', dur:9000, build(sc){
         sc.innerHTML = `<div class="center big popin" style="top:60px">Our ingredients</div>` + tiles(220);
         sc.querySelectorAll('.tile').forEach((t, k) => t.animate([{ transform:'translateY(40px) scale(.7)', opacity:0 }, { transform:'none', opacity:1 }], { duration:400, delay:k*140, fill:'backwards', easing:'ease-out' }));
-        [0, 3].forEach((i, k) => later(() => { sc.querySelectorAll('.tile').forEach(t => t.classList.toggle('lit', +t.dataset.i === i)); sfx('pop'); }, 2400 + k*2400));
+        [0, 1, 2, 3, 4, 5].forEach((i, k) => later(() => { sc.querySelectorAll('.tile').forEach(t => t.classList.toggle('lit', +t.dataset.i === i)); sfx('pop'); }, 2600 + k*800));
       } },
     { say:'Touch one food to add a scoop. Then let go, and pass the strap. Ten scoops fills the flask!', dur:10500, build(sc){
         sc.innerHTML = flask(90, 34, 310, 'f1', 0) + tiles(370, false) +

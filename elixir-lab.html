@@ -358,14 +358,15 @@
   const PADS = ['← Left', '↑ Up', '→ Right', '↓ Down', 'Space', 'Click'];
   const KEYMAP = { ArrowLeft:0, ArrowUp:1, ArrowRight:2, ArrowDown:3, Space:4, KeyW:5,
                    Digit1:0, Digit2:1, Digit3:2, Digit4:3, Digit5:4, Digit6:5 };
-  // One gross ingredient per pad. ui = candy color for the tile, liq = color it adds to the flask.
+  // One gross ingredient per pad, from the book: Dr. Cranium's tonic "tasted like soap, mud, glue, ink, and paint" (Ch 2), and the Ch 10 elixir is oily.
+  // ui = candy color for the tile, liq = color it adds to the flask.
   const ING = [
-    { name:'Dragon Sparkles', ui:'strawberry', liq:'#E8505B', snd:'sparkle', word:'TWINKLE!' },
-    { name:'Pumpkin Goo',     ui:'orange',     liq:'#F08A3A', snd:'squelch', word:'SQUELCH!' },
-    { name:'Yellow Gloop',    ui:'lemon',      liq:'#E6C02E', snd:'glug',    word:'GLUG!' },
-    { name:'Swamp Oil',       ui:'mint',       liq:'#5E8C31', snd:'drip',    word:'DRIP!' },
-    { name:'Lightning Fizz',  ui:'blueberry',  liq:'#4D8DF7', snd:'fizz',    word:'FIZZ!' },
-    { name:'Frog Burps',      ui:'grape',      liq:'#8E5FD8', snd:'burp',    word:'BURP!' },
+    { name:'Soap', ui:'strawberry', liq:'#F28DB8', snd:'fizz', word:'BUBBLES!' },
+    { name:'Mud', ui:'orange', liq:'#7A6248', snd:'squelch', word:'SPLAT!' },
+    { name:'Glue', ui:'lemon', liq:'#F4F1E6', snd:'glug', word:'GLOOP!' },
+    { name:'Oil', ui:'mint', liq:'#9DBE2E', snd:'burp', word:'SLURP!' },
+    { name:'Ink', ui:'blueberry', liq:'#2E3F8F', snd:'drip', word:'DRIP!' },
+    { name:'Paint', ui:'grape', liq:'#E8505B', snd:'sparkle', word:'SPLOSH!' },
   ];
   const FRUITS = ['apple', 'grapes', 'banana', 'cucumber', 'jicama', 'carrots'];
   const NAMES = { apple:'apple', banana:'banana', grapes:'grapes', cucumber:'cucumber', jicama:'jicama', carrots:'carrot' };

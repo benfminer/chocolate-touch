@@ -95,7 +95,7 @@
       <div class="steprow"><b class="n">5</b><div><b>Make it official.</b> Click the patient line and type the kid's name. Press <b>Read it out loud</b>. Then <b>Brew again</b> for the next group.</div></div>
 
       <div class="box say">
-        <b>Say out loud:</b> Dr. Cranium said his elixir "never fails." Then the medicine <i>and</i> the spoon turned to chocolate, and he named it "Cranium's disease." Today we name our own.
+        <b>Say out loud:</b> Remember John's tonic in Chapter 2? It "tasted like soap, mud, glue, ink, and paint." Those are our ingredients. Dr. Cranium said his elixir "never fails." Then the medicine <i>and</i> the spoon turned to chocolate, and he named it "Cranium's disease." Today we name our own.
       </div>
 
       <h2>Teacher keys</h2>
@@ -177,12 +177,12 @@
   const NAMES = { apple:'Apple', banana:'Banana', grapes:'Grapes', cucumber:'Cucumber', jicama:'Jicama', carrots:'Carrot' };
   const PADS = ['← Left', '↑ Up', '→ Right', '↓ Down', 'Space', 'Click'];
   const ING = [
-    { name:'Dragon Sparkles', c:'strawberry', liq:'#E8505B' },
-    { name:'Pumpkin Goo',     c:'orange',     liq:'#F08A3A' },
-    { name:'Yellow Gloop',    c:'lemon',      liq:'#E6C02E' },
-    { name:'Swamp Oil',       c:'mint',       liq:'#5E8C31' },
-    { name:'Lightning Fizz',  c:'blueberry',  liq:'#4D8DF7' },
-    { name:'Frog Burps',      c:'grape',      liq:'#8E5FD8' },
+    { name:'Soap', c:'strawberry', liq:'#F28DB8' },
+    { name:'Mud', c:'orange', liq:'#7A6248' },
+    { name:'Glue', c:'lemon', liq:'#F4F1E6' },
+    { name:'Oil', c:'mint', liq:'#9DBE2E' },
+    { name:'Ink', c:'blueberry', liq:'#2E3F8F' },
+    { name:'Paint', c:'grape', liq:'#E8505B' },
   ];
   let fruits = [...FRUITS];
   try { const s = JSON.parse(localStorage.getItem('fp-fruits')); if (Array.isArray(s) && s.length === 6 && s.every(f => FRUITS.includes(f))) fruits = s; } catch (e) {}
