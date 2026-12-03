@@ -95,10 +95,65 @@
         <rect x="30" y="74" width="110" height="12" rx="6" fill="#C9D0D6" stroke="#3B2116" stroke-width="3"/>
         <ellipse cx="160" cy="80" rx="34" ry="18" fill="#C9D0D6" stroke="#3B2116" stroke-width="3"/>
         <ellipse cx="162" cy="77" rx="25" ry="10" fill="#9DBE2E"/>
-        <circle cx="244" cy="70" r="52" fill="#FFD9B8" stroke="#3B2116" stroke-width="4"/>
-        <path d="M193 64 C196 26 230 12 256 16 C280 20 298 40 296 64 C286 46 268 40 252 44 C236 32 210 42 193 64Z" fill="#8B5534" stroke="#3B2116" stroke-width="3.5" stroke-linejoin="round"/>
-        <circle cx="226" cy="66" r="5.5" fill="#3B2116"/><circle cx="262" cy="66" r="5.5" fill="#3B2116"/>
-        <ellipse cx="236" cy="96" rx="12" ry="11" fill="#7A2E2E" stroke="#3B2116" stroke-width="3"/>
+        <g transform="translate(-98 -9) scale(.565)">
+        <!-- John (Ch 10: back from the party, chocolate drying on his face and clothes, been crying) -->
+        <defs>
+          <radialGradient id="jSkin" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#FFE3C8"/><stop offset=".75" stop-color="#F9CFA8"/><stop offset="1" stop-color="#EDB48C"/></radialGradient>
+          <linearGradient id="jHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A4A2A"/><stop offset="1" stop-color="#5A341C"/></linearGradient>
+          <linearGradient id="jShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B97F8"/><stop offset="1" stop-color="#3C79E0"/></linearGradient>
+          <clipPath id="jMouthClip"><ellipse cx="605" cy="186" rx="22" ry="20"/></clipPath>
+        </defs>
+        <g>
+          <!-- party shirt -->
+          <path d="M518 292 C518 262 538 244 572 238 L638 238 C672 244 692 262 692 292 Z" fill="url(#jShirt)" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M556 292 C558 272 562 258 568 248 M654 292 C652 272 648 258 642 248" stroke="#2F62BA" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="605" cy="268" r="3.5" fill="#FFFFFF" stroke="#3B2116" stroke-width="2"/><circle cx="605" cy="284" r="3.5" fill="#FFFFFF" stroke="#3B2116" stroke-width="2"/>
+          <path d="M640 262 q10 -3 13 6 q1 10 -8 11 q-9 -4 -5 -17z" fill="#6B3F22" opacity=".9"/>
+          <!-- neck -->
+          <path d="M586 214 L586 246 Q605 254 624 246 L624 214 Z" fill="#EDB48C" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M587 230 Q605 238 623 230" stroke="#D99A72" stroke-width="5" fill="none"/>
+          <!-- collar -->
+          <path d="M584 238 L605 254 L590 266 L572 244 Z M626 238 L605 254 L620 266 L638 244 Z" fill="#FFFFFF" stroke="#3B2116" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- ears -->
+          <g fill="url(#jSkin)" stroke="#3B2116" stroke-width="4"><ellipse cx="523" cy="146" rx="15" ry="21"/><ellipse cx="687" cy="146" rx="15" ry="21"/></g>
+          <path d="M526 136 q-8 10 0 20 M684 136 q8 10 0 20" stroke="#D99A72" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <!-- head -->
+          <path d="M522 128 C522 72 560 44 605 44 C650 44 688 72 688 128 C688 188 654 234 605 234 C556 234 522 188 522 128Z" fill="url(#jSkin)" stroke="#3B2116" stroke-width="4"/>
+          <!-- hair with a messy fringe -->
+          <path d="M516 130 C506 66 556 30 610 32 C664 34 704 70 694 132 C688 112 680 100 668 94 C664 106 652 110 642 100 C636 112 620 114 612 102 C602 114 584 114 578 100 C568 112 552 110 548 96 C536 104 526 114 516 130Z" fill="url(#jHair)" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M560 52 Q572 70 566 92 M600 40 Q610 62 602 96 M640 46 Q650 66 646 94 M674 66 Q684 84 680 106 M536 74 Q542 90 536 110" stroke="#3E2311" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>
+          <path d="M590 38 Q600 26 614 34" stroke="#5A341C" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <!-- worried eyebrows -->
+          <path d="M550 110 Q566 98 586 100 M624 100 Q644 98 660 110" stroke="#4A2A16" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <!-- eyes -->
+          <g>
+            <ellipse cx="572" cy="128" rx="15" ry="12" fill="#FFFFFF" stroke="#3B2116" stroke-width="3"/>
+            <circle cx="574" cy="129" r="8" fill="#6B4226"/><circle cx="574" cy="129" r="4" fill="#1E120B"/><circle cx="577" cy="126" r="2.4" fill="#FFFFFF"/>
+            <path d="M556 124 Q572 112 588 124" stroke="#3B2116" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+          <g>
+            <ellipse cx="638" cy="128" rx="15" ry="12" fill="#FFFFFF" stroke="#3B2116" stroke-width="3"/>
+            <circle cx="636" cy="129" r="8" fill="#6B4226"/><circle cx="636" cy="129" r="4" fill="#1E120B"/><circle cx="639" cy="126" r="2.4" fill="#FFFFFF"/>
+            <path d="M622 124 Q638 112 654 124" stroke="#3B2116" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- a tear from all the crying -->
+          <path d="M560 142 q6 10 6 15 a6 6 0 0 1 -12 0 q0 -5 6 -15z" fill="#9FD6E8" stroke="#3B8FB0" stroke-width="2"/>
+          <!-- nose -->
+          <path d="M603 140 Q597 156 600 162 Q606 167 613 162" stroke="#C98A62" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- chocolate drying on his face (Ch 10) -->
+          <path d="M538 158 q10 -8 18 0 q4 8 -2 16 q-2 10 -8 9 q-4 -3 -2 -9 q-10 -4 -6 -16z" fill="#6B3F22" opacity=".9"/>
+          <path d="M658 162 q12 -6 18 4 q2 10 -8 12 q-10 -2 -10 -16z" fill="#6B3F22" opacity=".9"/>
+          <path d="M628 92 q8 -2 10 4 q-2 6 -10 4z" fill="#6B3F22" opacity=".8"/>
+          <g>
+            <ellipse cx="605" cy="186" rx="22" ry="20" fill="#6B2323"/>
+            <g clip-path="url(#jMouthClip)">
+              <rect x="590" y="164" width="30" height="8" rx="3" fill="#FFFFFF"/>
+              <ellipse cx="605" cy="202" rx="15" ry="9" fill="#E86A7A"/>
+            </g>
+            <ellipse cx="605" cy="186" rx="22" ry="20" fill="none" stroke="#3B2116" stroke-width="4"/>
+          </g>
+        </g>
+        </g>
         <text x="96" y="40" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="40" fill="#1F56B8">?</text>
         <text x="110" y="134" text-anchor="middle" font-family="Nunito Sans,Arial" font-weight="900" font-size="18" fill="#1F56B8">Steer the spoon in!</text>
       </svg>
