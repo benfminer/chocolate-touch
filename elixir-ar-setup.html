@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera Catch: Teacher Setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito+Sans:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="candy.css">
+<style>
+  /* One-page teacher setup sheet for elixir-ar.html (Camera Catch). US Letter. */
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:#e9e1d6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:letter;margin:0.35in}
+  .page{width:7.8in;min-height:10.3in;margin:24px auto;padding:0.1in;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+  @media print{ body{background:#fff} .page{margin:0;box-shadow:none;width:auto;min-height:auto} .noprint{display:none} }
+  .noprint{max-width:7.8in;margin:20px auto 0;font-weight:800;font-size:16px;background:var(--lemon-soft);border:var(--stroke);border-radius:14px;padding:12px 16px}
+  h1{font:800 30px/1.05 var(--serif);margin:0;color:var(--choc)}
+  h2{font:800 18px var(--serif);margin:9px 0 3px;color:var(--grape-deep)}
+  p,li,td{font-size:13px;line-height:1.4}
+  p{margin:3px 0}
+  ol,ul{margin:4px 0;padding-left:22px}
+  li{margin:2px 0}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px}
+  .check li{list-style:none;position:relative;padding-left:4px}
+  .check li::before{content:"";position:absolute;left:-22px;top:3px;width:13px;height:13px;border:2.5px solid var(--ink);border-radius:4px}
+  kbd{font:900 12.5px var(--sans);background:var(--paper2);border:2px solid var(--ink);border-radius:6px;padding:0 5px}
+  table{width:100%;border-collapse:collapse}
+  table.trouble td{border-top:2px solid var(--line);padding:3px 6px 3px 0;vertical-align:top;font-size:13px}
+  table.trouble td:first-child{font-weight:900;width:36%}
+  .box{border:2.5px solid var(--ink);border-radius:14px;padding:7px 11px;margin-top:8px;font-size:13px;line-height:1.4}
+  .say{background:var(--mint-soft)}
+  .note{background:var(--lemon-soft)}
+  .map{display:block;width:100%;height:auto;margin-top:4px}
+  .steprow{display:flex;gap:8px;align-items:baseline;margin:4px 0}
+  .steprow b.n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--grape-soft);border:2px solid var(--ink);font:900 12px/18px var(--sans);text-align:center}
+  .steprow div{font-size:13px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="noprint">Press <b>Cmd+P</b> to print (1 page).</div>
+
+<section class="page">
+  <h1>Camera Catch setup: before the kids arrive</h1>
+
+  <div class="cols">
+    <div>
+      <h2 style="margin-top:6px">Room setup</h2>
+      <svg class="map" viewBox="0 0 360 170" role="img" aria-label="Room layout: smart screen on the wall, MacBook on a table with its camera aimed at a kid standing 4 to 6 feet away who can also see the smart screen">
+        <rect x="70" y="6" width="220" height="22" rx="4" fill="#3B2116"/><text x="180" y="21" text-anchor="middle" font-family="Nunito Sans,Arial" font-weight="900" font-size="12" fill="#fff">SMART SCREEN (shows the game)</text>
+        <path d="M74 92 L262 64 L262 160 Z" fill="rgba(60,203,154,.16)" stroke="#13805C" stroke-width="2" stroke-dasharray="5 4"/>
+        <rect x="14" y="98" width="86" height="12" rx="3" fill="#C9A27A" stroke="#3B2116" stroke-width="2.5"/>
+        <rect x="40" y="70" width="40" height="28" rx="3" fill="#3B2116"/><rect x="44" y="74" width="32" height="20" rx="2" fill="#DDE9FF"/><circle cx="74" cy="92" r="3" fill="#3CCB9A"/>
+        <text x="57" y="128" text-anchor="middle" font-family="Nunito Sans,Arial" font-weight="900" font-size="11" fill="#3B2116">MacBook + camera</text>
+        <g transform="translate(280 92)"><circle r="13" fill="#FFD9B8" stroke="#3B2116" stroke-width="2.5"/><path d="M-15 58 V26 Q-15 16 0 16 Q15 16 15 26 V58Z" fill="#FF8A3D" stroke="#3B2116" stroke-width="2.5"/></g>
+        <path d="M280 72 V40" stroke="#7A5A48" stroke-width="2" stroke-dasharray="3 4"/><path d="M274 46 L280 36 L286 46" fill="none" stroke="#7A5A48" stroke-width="2"/>
+        <text x="296" y="56" font-family="Nunito Sans,Arial" font-weight="900" font-size="10" fill="#7A5A48">sees the</text><text x="296" y="67" font-family="Nunito Sans,Arial" font-weight="900" font-size="10" fill="#7A5A48">screen</text>
+        <path d="M110 160 H254" stroke="#13805C" stroke-width="2.5"/><path d="M118 154 L110 160 L118 166 M246 154 L254 160 L246 166" fill="none" stroke="#13805C" stroke-width="2.5"/>
+        <text x="182" y="153" text-anchor="middle" font-family="Nunito Sans,Arial" font-weight="900" font-size="12" fill="#13805C">4 to 6 feet</text>
+      </svg>
+      <p>Put the MacBook on a table about chest height, angled so its camera faces the play space and the kid can still see the smart screen. Clear about 6 feet. Light should be on the kid's front, not a bright window behind them.</p>
+
+      <h2>Checklist (5 min)</h2>
+      <ol class="check">
+        <li>Connect the MacBook to the smart screen. The game must show on the smart screen while the MacBook's own camera watches the kid.</li>
+        <li>Open <b>benfminer.github.io/chocolate-touch</b> in <b>Chrome</b>. Play <b>How Camera Catch Works</b> for the kids first (about 100 seconds).</li>
+        <li>Open <b>Elixir Lab: Camera Catch</b>. Press <b>Start the camera</b>, then <b>Allow</b> when Chrome asks. Press ⛶ for full screen. Volume up.</li>
+        <li>Stand where a kid will stand and wave. <b>Hands seen</b> (bottom-left) should go to 1 or 2, and white dots should follow your fingertips.</li>
+        <li>Grab a few ingredients yourself, then reload so the flask is empty for the kids.</li>
+        <li>Optional: tape the <b>How to Play</b> sheet where kids line up.</li>
+      </ol>
+      <div class="box note"><b>Privacy:</b> the camera picture stays on the MacBook. Nothing is recorded or sent anywhere.</div>
+      <h2>If something goes wrong</h2>
+      <table class="trouble">
+        <tr><td>Hands seen: 0</td><td>Step closer or farther, open hands toward the camera, more light, no bright window behind. Sleeves up helps.</td></tr>
+        <tr><td>Camera won't start</td><td>Click the camera icon in Chrome's address bar → Allow, then reload. Quit Zoom/FaceTime if they're using the camera.</td></tr>
+        <tr><td>"Hand finder could not load"</td><td>The school network blocked it. Use <b>Play without camera</b> (kids tap the smart screen) or the food version on the homepage.</td></tr>
+        <tr><td>A button pressed itself</td><td>Someone's hand drifted onto it. Hands down between turns.</td></tr>
+      </table>
+    </div>
+
+    <div>
+      <h2 style="margin-top:6px">How a round goes (8 to 10 min)</h2>
+      <div class="steprow"><b class="n">1</b><div><b>Catch.</b> One or two kids grab falling ingredients. 10 fills the flask. Chocolate = lose a scoop. Swap kids every few catches so everyone gets a turn.</div></div>
+      <div class="steprow"><b class="n">2</b><div><b>Stir.</b> A new kid waves both hands fast until the stir bar fills.</div></div>
+      <div class="steprow"><b class="n">3</b><div><b>Give it to John.</b> Hands down, just watch. Before the button, ask: <i>"What do you think will happen?"</i></div></div>
+      <div class="steprow"><b class="n">4</b><div><b>Name it.</b> Reach to a side button and hold <b>STOP</b> until the ring fills, once per wheel. Spin again if they want.</div></div>
+      <div class="steprow"><b class="n">5</b><div><b>Make it official.</b> Click the patient line with the mouse and type the kid's name. <b>Read it out loud</b>, then <b>Brew again</b>.</div></div>
+      <p style="margin-top:4px"><b>Buttons</b> sit on the left and right at shoulder height. Kids reach out and hold about 1 second. Hands at their sides won't press them. A mouse click works too.</p>
+
+      <div class="box say">
+        <b>Say out loud:</b> Remember John's tonic in Chapter 2? It "tasted like soap, mud, glue, ink, and paint." Those are our ingredients. Dr. Cranium said his elixir "never fails." Then the medicine <i>and</i> the spoon turned to chocolate, and he named it "Cranium's disease." Today we name our own.
+      </div>
+
+      <h2>Teacher keys</h2>
+      <table class="trouble">
+        <tr><td><kbd>Enter</kbd></td><td>Skip to the next step.</td></tr>
+        <tr><td><kbd>T</kbd> (secret)</td><td>Fake-out before step 3: "Is it working?"... then chocolate anyway. Tiny dot bottom-right: solid = armed.</td></tr>
+        <tr><td><kbd>-</kbd> / <kbd>=</kbd></td><td>Slower / faster falling.</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Pause the falling (good for swapping kids).</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Read the certificate out loud.</td></tr>
+      </table>
+
+    </div>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera Catch: How to Play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito+Sans:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="candy.css">
+<style>
+  /* One-page kid-facing "How to Play" for elixir-ar.html (Camera Catch). Big pictures, few words. Print in color, US Letter. */
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:#e9e1d6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:letter;margin:0.4in}
+  .page{width:7.7in;height:10.1in;margin:24px auto;padding:0.05in;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.15);display:flex;flex-direction:column}
+  @media print{ body{background:#fff} .page{margin:0;box-shadow:none;width:auto} .noprint{display:none} }
+  .noprint{max-width:7.7in;margin:20px auto 0;font-weight:800;font-size:16px;background:var(--lemon-soft);border:var(--stroke);border-radius:14px;padding:12px 16px}
+
+  header{display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--ink);padding-bottom:8px}
+  header svg{width:62px;height:62px;flex:none}
+  h1{font:800 36px/1 var(--serif);margin:0;color:var(--grape-deep)}
+  header p{margin:4px 0 0;font-weight:800;font-size:18px;color:var(--ink-soft)}
+
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .rule{border:3px solid var(--ink);border-radius:16px;background:var(--lemon-soft);padding:8px 10px;display:flex;align-items:center;gap:10px;font:900 16.5px/1.2 var(--sans)}
+  .rule svg{width:50px;height:50px;flex:none}
+
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;flex:1}
+  .step{border:3px solid var(--ink);border-radius:20px;background:var(--c-soft);padding:10px 14px 12px;display:flex;flex-direction:column;position:relative;box-shadow:0 4px 0 var(--ink)}
+  .step .n{position:absolute;top:-2px;left:-2px;width:50px;height:50px;border-radius:18px 0 18px 0;background:var(--c);border:3px solid var(--ink);font:900 28px/44px var(--sans);text-align:center}
+  .step h2{margin:2px 0 0 54px;font:800 30px/1.1 var(--serif);color:var(--c-deep)}
+  .step svg.art{display:block;width:100%;height:1.45in;margin:4px 0}
+  .step p{margin:0;font-weight:800;font-size:19px;line-height:1.35;text-align:center}
+
+  .key{margin-top:12px;border:3px dashed var(--ink-soft);border-radius:16px;padding:8px 10px}
+  .key h3{margin:0 0 6px;font:800 19px var(--serif);text-align:center}
+  .chips{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .chip svg{width:44px;height:44px;display:block;margin:0 auto}
+  .chip span{display:inline-block;font:900 14px var(--sans);border:2.5px solid var(--ink);border-radius:999px;padding:0 8px;background:#fff}
+  .chip.bad span{background:var(--bad);color:#fff}
+  footer{margin-top:10px;text-align:center;font:800 20px var(--serif);color:var(--strawberry-deep)}
+</style>
+</head>
+<body>
+<div class="noprint">Press <b>Cmd+P</b> to print (1 page, color). Put it where the kids line up.</div>
+
+<section class="page">
+  <header>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="20" width="80" height="56" rx="12" fill="#FFF7EC" stroke="#3B2116" stroke-width="5"/><circle cx="50" cy="48" r="17" fill="#9DBE2E" stroke="#3B2116" stroke-width="5"/><circle cx="50" cy="48" r="7" fill="#3B2116"/><path d="M36 90 H64 M50 76 V90" stroke="#3B2116" stroke-width="5" stroke-linecap="round"/></svg>
+    <div>
+      <h1>Elixir Lab: Camera Catch</h1>
+      <p>How to play. You are the doctors today!</p>
+    </div>
+  </header>
+
+  <div class="rules">
+    <div class="rule">
+      <svg viewBox="0 0 50 50" aria-hidden="true"><path d="M6 38 H44" stroke="#3B2116" stroke-width="4" stroke-linecap="round"/><path d="M12 30 L6 38 L12 46 M38 30 L44 38 L38 46" fill="none" stroke="#3B2116" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="14" r="9" fill="#FFD9B8" stroke="#3B2116" stroke-width="3"/></svg>
+      Stand back so the camera sees you
+    </div>
+    <div class="rule">
+      <svg viewBox="0 0 80 100" aria-hidden="true"><use href="#hand"/></svg>
+      Use your hands, not your feet
+    </div>
+    <div class="rule">
+      <svg viewBox="0 0 50 50" aria-hidden="true"><g stroke="#3B2116" stroke-width="3"><circle cx="16" cy="16" r="8" fill="#FFD9B8"/><path d="M5 46 V34 Q5 26 16 26 Q27 26 27 34 V46Z" fill="#FF8A3D"/><circle cx="35" cy="16" r="8" fill="#FFD9B8"/><path d="M24 46 V34 Q24 26 35 26 Q46 26 46 34 V46Z" fill="#4D8DF7"/></g></svg>
+      Take turns, or two side by side
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step" style="--c:var(--strawberry);--c-soft:var(--strawberry-soft);--c-deep:var(--strawberry-deep)">
+      <div class="n">1</div><h2>Catch</h2>
+      <svg class="art" viewBox="0 0 300 150" aria-hidden="true" id="artCatch"></svg>
+      <p>Grab the ingredients as they fall.<br>Don't touch the <b>chocolate</b>!</p>
+    </div>
+
+    <div class="step" style="--c:var(--lemon);--c-soft:var(--lemon-soft);--c-deep:var(--lemon-deep)">
+      <div class="n">2</div><h2>Stir</h2>
+      <svg class="art" viewBox="0 0 300 150" aria-hidden="true">
+        <g transform="translate(150 80)" fill="none" stroke-width="7" stroke-linecap="round" opacity=".8">
+          <path d="M0 0 m-8 0 a8 5 0 1 0 16 0 a20 12 0 1 0 -40 0 a34 20 0 1 0 68 0" stroke="#9DBE2E"/>
+        </g>
+        <g transform="translate(60 70) rotate(-20)"><use href="#hand" transform="scale(.7) translate(-40 -50)"/></g>
+        <g transform="translate(240 70) rotate(20) scale(-1 1)"><use href="#hand" transform="scale(.7) translate(-40 -50)"/></g>
+        <g stroke="#9A6A00" stroke-width="5" stroke-linecap="round"><path d="M22 40 L8 32 M20 62 L4 62 M24 84 L10 92"/><path d="M278 40 L292 32 M280 62 L296 62 M276 84 L290 92"/></g>
+      </svg>
+      <p>Wave your hands fast<br>until the stir bar fills.</p>
+    </div>
+
+    <div class="step" style="--c:var(--blueberry);--c-soft:var(--blueberry-soft);--c-deep:var(--blueberry-deep)">
+      <div class="n">3</div><h2>Give it to John</h2>
+      <svg class="art" viewBox="0 0 300 150" aria-hidden="true">
+        <rect x="30" y="74" width="110" height="12" rx="6" fill="#C9D0D6" stroke="#3B2116" stroke-width="3"/>
+        <ellipse cx="160" cy="80" rx="34" ry="18" fill="#C9D0D6" stroke="#3B2116" stroke-width="3"/>
+        <ellipse cx="162" cy="77" rx="25" ry="10" fill="#9DBE2E"/>
+        <circle cx="244" cy="70" r="52" fill="#FFD9B8" stroke="#3B2116" stroke-width="4"/>
+        <path d="M193 64 C196 26 230 12 256 16 C280 20 298 40 296 64 C286 46 268 40 252 44 C236 32 210 42 193 64Z" fill="#8B5534" stroke="#3B2116" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="226" cy="66" r="5.5" fill="#3B2116"/><circle cx="262" cy="66" r="5.5" fill="#3B2116"/>
+        <ellipse cx="236" cy="96" rx="12" ry="11" fill="#7A2E2E" stroke="#3B2116" stroke-width="3"/>
+        <text x="96" y="40" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="40" fill="#1F56B8">?</text>
+        <text x="110" y="134" text-anchor="middle" font-family="Nunito Sans,Arial" font-weight="900" font-size="18" fill="#1F56B8">Hands down. Just watch!</text>
+      </svg>
+      <p>Watch what happens<br>when John takes the medicine.</p>
+    </div>
+
+    <div class="step" style="--c:var(--mint);--c-soft:var(--mint-soft);--c-deep:var(--mint-deep)">
+      <div class="n">4</div><h2>Name the disease</h2>
+      <svg class="art" viewBox="0 0 300 150" aria-hidden="true">
+        <rect x="4" y="22" width="78" height="92" rx="18" fill="#3CCB9A" stroke="#3B2116" stroke-width="4"/>
+        <circle cx="43" cy="52" r="18" fill="#fff" stroke="#3B2116" stroke-width="3.5"/><path d="M43 52 L43 34 A18 18 0 0 1 61 52Z" fill="#3B2116"/>
+        <text x="43" y="98" text-anchor="middle" font-family="Nunito Sans,Arial" font-weight="900" font-size="17" fill="#3B2116">STOP!</text>
+        <g transform="translate(66 38)"><use href="#hand" transform="scale(.55) translate(-40 -50)"/></g>
+        <g font-family="Fraunces,Georgia,serif" font-weight="800" font-size="15" text-anchor="middle" fill="#3B2116">
+          <rect x="100" y="44" width="62" height="48" rx="10" fill="#FFF2C9" stroke="#3B2116" stroke-width="3.5"/><text x="131" y="74">Gooey</text>
+          <rect x="167" y="44" width="62" height="48" rx="10" fill="#FFF2C9" stroke="#3B2116" stroke-width="3.5"/><text x="198" y="74">Tummy</text>
+          <rect x="234" y="44" width="62" height="48" rx="10" fill="#fff" stroke="#3B2116" stroke-width="3.5" stroke-dasharray="6 5"/><text x="265" y="74" fill="#7A5A48">???</text>
+        </g>
+      </svg>
+      <p>Reach to the side and hold <b>STOP</b>.<br>One stop for each wheel.</p>
+    </div>
+  </div>
+
+  <div class="key">
+    <h3>Our lab ingredients, straight from John's tonic</h3>
+    <div class="chips" id="chips"></div>
+  </div>
+  <footer>Buttons: reach to the side and hold until the circle fills.</footer>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="hand">
+      <path d="M30 4 C36 4 38 8 38 13 V40 L44 38 C49 37 52 40 52 44 L58 43 C62 43 65 46 65 50 L66 52 C70 52 73 55 73 60 V72 C73 84 64 94 50 94 H38 C28 94 22 88 18 80 L6 58 C3 53 6 48 11 48 C15 48 18 51 21 55 V13 C21 8 24 4 30 4Z" fill="#FFD9B8" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M38 40 V52 M52 44 V54 M65 50 V58" stroke="#3B2116" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+</svg>
+
+<script>
+  // Same art and names as elixir-ar.html. Index 6 is the chocolate bar.
+  const SPR = [
+    // Soap: pink bar with bubbles
+    `<rect x="12" y="38" width="76" height="46" rx="14" fill="#F7A8C8" stroke="#3B2116" stroke-width="5"/><rect x="24" y="48" width="50" height="10" rx="5" fill="#fff" opacity=".6"/><g fill="#E6F4FF" stroke="#3B2116" stroke-width="3"><circle cx="28" cy="24" r="11"/><circle cx="54" cy="14" r="8"/><circle cx="76" cy="26" r="10"/></g>`,
+    // Mud: lumpy mud ball with a worm poking out
+    `<path d="M12 62 C10 42 30 32 44 38 C56 24 82 30 84 48 C96 56 90 78 74 80 C64 92 40 92 30 82 C14 84 6 72 12 62Z" fill="#7A6248" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><circle cx="34" cy="58" r="5" fill="#5C4835"/><circle cx="60" cy="68" r="6" fill="#5C4835"/><path d="M58 42 C62 30 74 32 74 20" stroke="#3B2116" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M58 42 C62 30 74 32 74 20" stroke="#FF8FA3" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="73" cy="19" r="1.8" fill="#3B2116"/>`,
+    // Glue: white bottle, orange cap
+    `<path d="M45 4 H55 L58 18 H42Z" fill="#FF8A3D" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/><rect x="34" y="18" width="32" height="13" rx="3" fill="#FF8A3D" stroke="#3B2116" stroke-width="4"/><rect x="24" y="31" width="52" height="63" rx="10" fill="#FFFFFF" stroke="#3B2116" stroke-width="5"/><rect x="31" y="50" width="38" height="24" rx="4" fill="#4D8DF7"/><path d="M38 62 H62" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+    // Ink: dark blue ink pot with a drip
+    `<rect x="34" y="8" width="32" height="16" rx="4" fill="#3B2116"/><path d="M28 24 H72 L84 44 V84 Q84 94 74 94 H26 Q16 94 16 84 V44Z" fill="#2E3F8F" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><path d="M26 50 H74" stroke="#6F83D6" stroke-width="5" stroke-linecap="round"/><path d="M50 60 C58 70 58 78 50 82 C42 78 42 70 50 60Z" fill="#9FB2F5"/>`,
+    // Paint: can of red paint dripping over the side
+    `<path d="M30 14 Q50 0 70 14" stroke="#3B2116" stroke-width="4" fill="none"/><path d="M16 30 V82 Q16 92 50 92 Q84 92 84 82 V30" fill="#C9D0D6" stroke="#3B2116" stroke-width="5"/><ellipse cx="50" cy="30" rx="34" ry="10" fill="#E8505B" stroke="#3B2116" stroke-width="5"/><path d="M22 36 Q24 58 30 58 Q36 58 34 40 Q38 52 44 50 Q48 48 48 38Z" fill="#E8505B"/>`,
+    // Oil: green oily bottle
+    `<rect x="38" y="6" width="24" height="16" rx="3" fill="#8B5534" stroke="#3B2116" stroke-width="5"/><path d="M36 22 H64 V34 C80 40 84 52 84 64 V82 C84 90 78 94 70 94 H30 C22 94 16 90 16 82 V64 C16 52 20 40 36 34Z" fill="#9DBE2E" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><path d="M28 60 H72" stroke="#E4F5A8" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="76" r="5" fill="#FFC93C"/><circle cx="60" cy="72" r="4" fill="#FF8A3D"/>`,
+    // chocolate bar (index 6): don't touch!
+    `<rect x="8" y="22" width="84" height="58" rx="8" fill="#5A3420" stroke="#3B2116" stroke-width="5"/><g stroke="#3B2116" stroke-width="3" fill="#7A4A2E"><rect x="16" y="30" width="20" height="18" rx="3"/><rect x="40" y="30" width="20" height="18" rx="3"/><rect x="64" y="30" width="20" height="18" rx="3"/><rect x="16" y="54" width="20" height="18" rx="3"/><rect x="40" y="54" width="20" height="18" rx="3"/><rect x="64" y="54" width="20" height="18" rx="3"/></g><path d="M8 62 L50 80 L92 62 V80 Q92 88 84 88 H16 Q8 88 8 80Z" fill="#C9D0D6" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>`,
+  ];
+  const NAMES = ['Soap', 'Mud', 'Glue', 'Ink', 'Paint', 'Oil', 'CHOCOLATE'];
+  document.getElementById('chips').innerHTML = NAMES.map((n, i) =>
+    `<div class="chip${i === 6 ? ' bad' : ''}"><svg viewBox="0 0 100 100">${SPR[i]}</svg><span>${i === 6 ? 'No! ' + n : n}</span></div>`).join('');
+  // step 1 picture: a hand grabbing soap, oil falling, a chocolate bar crossed out
+  document.getElementById('artCatch').innerHTML =
+    `<svg x="10" y="6" width="78" height="78" viewBox="0 0 100 100">${SPR[0]}</svg>
+     <g transform="translate(46 108)"><use href="#hand" transform="scale(.6) translate(-40 -50)"/></g>
+     <svg x="112" y="0" width="64" height="64" viewBox="0 0 100 100">${SPR[5]}</svg>
+     <path d="M144 70 V96" stroke="#7A5A48" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 7"/>
+     <svg x="200" y="30" width="86" height="86" viewBox="0 0 100 100">${SPR[6]}<circle cx="50" cy="52" r="44" fill="none" stroke="#E5484D" stroke-width="7"/><path d="M19 83 L81 21" stroke="#E5484D" stroke-width="7" stroke-linecap="round"/></svg>
+     <text x="243" y="140" text-anchor="middle" font-family="Nunito Sans,Arial" font-weight="900" font-size="16" fill="#C42850">-1 scoop!</text>`;
+</script>
+</body>
+</html>
