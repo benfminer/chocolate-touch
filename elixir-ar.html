@@ -60,14 +60,16 @@
   #stirMeter b{position:absolute;inset:0;display:grid;place-items:center;font:900 20px var(--sans)}
 
   /* "air buttons": hover a hand over them and the ring fills; mouse or touch clicks them right away */
-  .arbtn{position:relative;font:900 26px var(--sans);color:var(--ink);background:var(--mint);border:var(--stroke);border-radius:999px;
-         padding:16px 34px 16px 74px;box-shadow:var(--pop);cursor:pointer;--p:0}
-  .arbtn::before{content:"";position:absolute;left:14px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:3px solid var(--ink);
+  .arbtn{position:relative;width:164px;min-height:170px;font:900 24px/1.1 var(--sans);color:var(--ink);background:var(--mint);border:var(--stroke);border-radius:28px;
+         padding:84px 10px 16px;box-shadow:var(--pop);cursor:pointer;--p:0}
+  .arbtn::before{content:"";position:absolute;left:50%;top:16px;width:56px;height:56px;margin-left:-28px;border-radius:50%;border:3px solid var(--ink);
                  background:conic-gradient(var(--ink) calc(var(--p)*360deg), #fff 0)}
   .arbtn.ghost{background:var(--card)}
   .arbtn.hot{transform:translateY(-3px) scale(1.04)}
   .arbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
-  #airBtns{left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:20px;z-index:12}
+  /* side columns at shoulder height, so hands resting at your sides don't press anything */
+  .airSide{top:150px;display:flex;flex-direction:column;gap:16px;z-index:12}
+  #airL{left:14px} #airR{right:14px}
 
   /* ---------- center cards ---------- */
   .card{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:8;width:900px;background:var(--paper);border:var(--stroke);border-radius:26px;box-shadow:var(--pop);padding:18px 24px;text-align:center}
@@ -150,7 +152,8 @@
   </div>
 
   <div id="stirMeter" class="hud" hidden><i></i><b>Wave your hands to stir!</b></div>
-  <div id="airBtns" class="hud"></div>
+  <div id="airL" class="hud airSide"></div>
+  <div id="airR" class="hud airSide"></div>
 
   <!-- 3 spoon -->
   <div class="card" id="pSpoon" hidden>
@@ -195,7 +198,7 @@
   <!-- 4 name -->
   <div class="card" id="pName" hidden>
     <div class="big">Name the disease!</div>
-    <div class="sub" id="reelHint">Dr. Cranium called it "Cranium's disease." Hold your hand on STOP to stop each wheel.</div>
+    <div class="sub" id="reelHint">Dr. Cranium called it "Cranium's disease." Reach out and hold a hand on STOP to stop each wheel.</div>
     <div id="reels"><div class="reel"></div><div class="reel"></div><div class="reel"></div></div>
     <div id="nameOut"></div>
   </div>
@@ -242,7 +245,7 @@
       <li><b>2 Stir:</b> wave your hands fast until the bar fills.</li>
       <li><b>3 Give it to John:</b> just watch.</li>
       <li><b>4 Name it:</b> hold a hand on STOP to stop each word wheel.</li>
-      <li>Big round buttons with a ring: hold a hand on them until the ring fills. A mouse click or a tap works too.</li>
+      <li>Buttons sit on the left and right sides at shoulder height, so hands resting at your sides never press them. Reach out and hold a hand on one until the ring fills (about 1 second). Take your hand away before pressing again. A mouse click or a tap works too.</li>
     </ul>
     <h3>Teacher keys</h3>
     <ul>
@@ -462,25 +465,33 @@
 
   /* ---------- air buttons ---------- */
   const air = [];   // { el, p, fn }
+  // One button shows on BOTH sides (either hand works). Two buttons: first on the left, second on the right.
   function airButtons(list){
-    const box = $('airBtns'); box.innerHTML = ''; air.length = 0;
-    list.forEach(([label, fn, ghost]) => {
-      const b = document.createElement('button'); b.className = 'arbtn' + (ghost ? ' ghost' : ''); b.textContent = label;
-      const a = { el:b, p:0, fn, cool:0 };
-      b.addEventListener('click', () => { if (a.cool > performance.now()) return; a.cool = performance.now() + 800; sfx('click'); fn(); });
-      box.append(b); air.push(a);
+    $('airL').innerHTML = ''; $('airR').innerHTML = ''; air.length = 0;
+    const place = list.length === 1 ? [['airL', 'airR']] : list.map((_, k) => [k % 2 ? 'airR' : 'airL']);
+    list.forEach(([label, fn, ghost], k) => {
+      let cool = 0;
+      const fire = () => { if (cool > performance.now()) return; cool = performance.now() + 800; sfx('click'); fn(); };
+      place[k].forEach(side => {
+        const b = document.createElement('button'); b.className = 'arbtn' + (ghost ? ' ghost' : ''); b.textContent = label;
+        b.addEventListener('click', fire);
+        $(side).append(b);
+        air.push({ el:b, p:0, ready:false });   // not ready until no hand is on it, so a button can't fire on a hand that was already there
+      });
     });
   }
   function updateAir(dt){
-    const now = performance.now(), pts = [];
+    const pts = [];
     hands.forEach(h => { pts.push(h.palm, h.pts[1]); });   // palm and index tip
     air.forEach(a => {
       if (!a.el.isConnected) return;
       const r = stageRect(a.el), pad = 14;
-      const hit = now > a.cool && pts.some(p => p.x > r.x - pad && p.x < r.x + r.w + pad && p.y > r.y - pad && p.y < r.y + r.h + pad);
-      a.p = hit ? a.p + dt/800 : Math.max(0, a.p - dt/300);
+      const inside = pts.some(p => p.x > r.x - pad && p.x < r.x + r.w + pad && p.y > r.y - pad && p.y < r.y + r.h + pad);
+      if (!inside) a.ready = true;
+      const hit = inside && a.ready;
+      a.p = hit ? a.p + dt/1000 : Math.max(0, a.p - dt/300);   // hold about 1 second
       a.el.classList.toggle('hot', hit);
-      if (a.p >= 1) { a.p = 0; a.el.click(); }
+      if (a.p >= 1) { a.p = 0; a.ready = false; a.el.click(); }   // take your hand away before it can press again
       a.el.style.setProperty('--p', Math.min(1, a.p).toFixed(3));
     });
   }
@@ -631,7 +642,7 @@
     $('pName').hidden = false;
     clearInterval(reelTimer);
     S.reelStop = 0; S.disease = ''; $('nameOut').textContent = '';
-    $('reelHint').textContent = 'Dr. Cranium called it "Cranium\'s disease." Hold your hand on STOP to stop each wheel.';
+    $('reelHint').textContent = 'Dr. Cranium called it "Cranium\'s disease." Reach out and hold a hand on STOP to stop each wheel.';
     reelEls.forEach((r, k) => r.className = 'reel' + (k === 0 ? ' next' : ''));
     let n = 0;
     reelTimer = setInterval(() => {
