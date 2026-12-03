@@ -261,13 +261,14 @@
   const W = 1280, H = 720;
 
   /* ---------- data ---------- */
+  // From the book: Dr. Cranium's tonic "tasted like soap, mud, glue, ink, and paint" (Ch 2), and his Ch 10 elixir is "oily, greenish, yellowish".
   const ING = [
-    { name:'Dragon Sparkles', ui:'strawberry', liq:'#E8505B', snd:'sparkle', word:'TWINKLE!' },
-    { name:'Pumpkin Goo',     ui:'orange',     liq:'#F08A3A', snd:'squelch', word:'SQUELCH!' },
-    { name:'Yellow Gloop',    ui:'lemon',      liq:'#E6C02E', snd:'glug',    word:'GLUG!' },
-    { name:'Swamp Oil',       ui:'mint',       liq:'#5E8C31', snd:'drip',    word:'DRIP!' },
-    { name:'Lightning Fizz',  ui:'blueberry',  liq:'#4D8DF7', snd:'fizz',    word:'FIZZ!' },
-    { name:'Frog Burps',      ui:'grape',      liq:'#8E5FD8', snd:'burp',    word:'BURP!' },
+    { name:'Soap',  liq:'#F28DB8', snd:'fizz',    word:'BUBBLES!' },
+    { name:'Mud',   liq:'#7A6248', snd:'squelch', word:'SPLAT!' },
+    { name:'Glue',  liq:'#F4F1E6', snd:'glug',    word:'GLOOP!' },
+    { name:'Ink',   liq:'#2E3F8F', snd:'drip',    word:'DRIP!' },
+    { name:'Paint', liq:'#E8505B', snd:'sparkle', word:'SPLOSH!' },
+    { name:'Oil',   liq:'#9DBE2E', snd:'burp',    word:'SLURP!' },
   ];
   const FULL = 10, STIR_GOAL = 7000, CHOC = '#5A3420';
   const REELS = [
@@ -278,18 +279,18 @@
 
   /* ---------- sprites (drawn once to images) ---------- */
   const SPRITES = [
-    // Dragon Sparkles: red star
-    `<path d="M50 6 L62 36 L94 38 L69 58 L78 90 L50 72 L22 90 L31 58 L6 38 L38 36Z" fill="#FF5C7A" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><path d="M40 40 L46 30" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="14" r="5" fill="#FFC93C"/><circle cx="14" cy="80" r="4" fill="#FFC93C"/>`,
-    // Pumpkin Goo: orange blob
-    `<path d="M20 40 C18 18 40 8 54 14 C70 4 92 18 86 40 C96 54 86 74 74 72 C72 92 50 92 46 80 C30 90 10 76 18 62 C6 56 8 44 20 40Z" fill="#FF8A3D" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><circle cx="38" cy="44" r="6" fill="#3B2116"/><circle cx="62" cy="44" r="6" fill="#3B2116"/><path d="M38 60 Q50 68 62 60" stroke="#3B2116" stroke-width="4" fill="none" stroke-linecap="round"/>`,
-    // Yellow Gloop: drip
-    `<path d="M50 6 C62 30 82 46 82 64 C82 82 68 94 50 94 C32 94 18 82 18 64 C18 46 38 30 50 6Z" fill="#FFC93C" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><path d="M34 62 C34 52 40 44 44 40" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".8"/>`,
-    // Swamp Oil: green bottle
-    `<rect x="38" y="6" width="24" height="16" rx="3" fill="#8B5534" stroke="#3B2116" stroke-width="5"/><path d="M36 22 H64 V34 C80 40 84 52 84 64 V82 C84 90 78 94 70 94 H30 C22 94 16 90 16 82 V64 C16 52 20 40 36 34Z" fill="#5E8C31" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><path d="M28 60 H72" stroke="#B8E07A" stroke-width="5" stroke-linecap="round"/><text x="50" y="84" text-anchor="middle" font-family="Arial" font-weight="900" font-size="14" fill="#fff">OIL</text>`,
-    // Lightning Fizz: bolt
-    `<path d="M58 4 L22 54 H46 L36 96 L80 40 H56 L68 4Z" fill="#4D8DF7" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><path d="M54 14 L40 36" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`,
-    // Frog Burps: purple bubbles
-    `<circle cx="40" cy="58" r="30" fill="#9B6BF2" stroke="#3B2116" stroke-width="5"/><circle cx="72" cy="30" r="20" fill="#9B6BF2" stroke="#3B2116" stroke-width="5"/><circle cx="78" cy="74" r="12" fill="#9B6BF2" stroke="#3B2116" stroke-width="4"/><circle cx="30" cy="46" r="8" fill="#fff" opacity=".7"/><circle cx="66" cy="24" r="5" fill="#fff" opacity=".7"/>`,
+    // Soap: pink bar with bubbles
+    `<rect x="12" y="38" width="76" height="46" rx="14" fill="#F7A8C8" stroke="#3B2116" stroke-width="5"/><rect x="24" y="48" width="50" height="10" rx="5" fill="#fff" opacity=".6"/><g fill="#E6F4FF" stroke="#3B2116" stroke-width="3"><circle cx="28" cy="24" r="11"/><circle cx="54" cy="14" r="8"/><circle cx="76" cy="26" r="10"/></g>`,
+    // Mud: lumpy mud ball with a worm poking out
+    `<path d="M12 62 C10 42 30 32 44 38 C56 24 82 30 84 48 C96 56 90 78 74 80 C64 92 40 92 30 82 C14 84 6 72 12 62Z" fill="#7A6248" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><circle cx="34" cy="58" r="5" fill="#5C4835"/><circle cx="60" cy="68" r="6" fill="#5C4835"/><path d="M58 42 C62 30 74 32 74 20" stroke="#3B2116" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M58 42 C62 30 74 32 74 20" stroke="#FF8FA3" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="73" cy="19" r="1.8" fill="#3B2116"/>`,
+    // Glue: white bottle, orange cap
+    `<path d="M45 4 H55 L58 18 H42Z" fill="#FF8A3D" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/><rect x="34" y="18" width="32" height="13" rx="3" fill="#FF8A3D" stroke="#3B2116" stroke-width="4"/><rect x="24" y="31" width="52" height="63" rx="10" fill="#FFFFFF" stroke="#3B2116" stroke-width="5"/><rect x="31" y="50" width="38" height="24" rx="4" fill="#4D8DF7"/><path d="M38 62 H62" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+    // Ink: dark blue ink pot with a drip
+    `<rect x="34" y="8" width="32" height="16" rx="4" fill="#3B2116"/><path d="M28 24 H72 L84 44 V84 Q84 94 74 94 H26 Q16 94 16 84 V44Z" fill="#2E3F8F" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><path d="M26 50 H74" stroke="#6F83D6" stroke-width="5" stroke-linecap="round"/><path d="M50 60 C58 70 58 78 50 82 C42 78 42 70 50 60Z" fill="#9FB2F5"/>`,
+    // Paint: can of red paint dripping over the side
+    `<path d="M30 14 Q50 0 70 14" stroke="#3B2116" stroke-width="4" fill="none"/><path d="M16 30 V82 Q16 92 50 92 Q84 92 84 82 V30" fill="#C9D0D6" stroke="#3B2116" stroke-width="5"/><ellipse cx="50" cy="30" rx="34" ry="10" fill="#E8505B" stroke="#3B2116" stroke-width="5"/><path d="M22 36 Q24 58 30 58 Q36 58 34 40 Q38 52 44 50 Q48 48 48 38Z" fill="#E8505B"/>`,
+    // Oil: green oily bottle
+    `<rect x="38" y="6" width="24" height="16" rx="3" fill="#8B5534" stroke="#3B2116" stroke-width="5"/><path d="M36 22 H64 V34 C80 40 84 52 84 64 V82 C84 90 78 94 70 94 H30 C22 94 16 90 16 82 V64 C16 52 20 40 36 34Z" fill="#9DBE2E" stroke="#3B2116" stroke-width="5" stroke-linejoin="round"/><path d="M28 60 H72" stroke="#E4F5A8" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="76" r="5" fill="#FFC93C"/><circle cx="60" cy="72" r="4" fill="#FF8A3D"/>`,
     // chocolate bar (index 6): don't touch!
     `<rect x="8" y="22" width="84" height="58" rx="8" fill="#5A3420" stroke="#3B2116" stroke-width="5"/><g stroke="#3B2116" stroke-width="3" fill="#7A4A2E"><rect x="16" y="30" width="20" height="18" rx="3"/><rect x="40" y="30" width="20" height="18" rx="3"/><rect x="64" y="30" width="20" height="18" rx="3"/><rect x="16" y="54" width="20" height="18" rx="3"/><rect x="40" y="54" width="20" height="18" rx="3"/><rect x="64" y="54" width="20" height="18" rx="3"/></g><path d="M8 62 L50 80 L92 62 V80 Q92 88 84 88 H16 Q8 88 8 80Z" fill="#C9D0D6" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/>`,
   ].map(body => { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`); return im; });
@@ -531,19 +532,26 @@
     S.adds = []; items.length = 0; flyers.length = 0; spawnIn = 600;
     paintFlask('#9DBE2E'); liqTarget = levelY(0); $('scoops').textContent = 0;
     banner('Catch the ingredients!', 'Grab them as they fall. Don\'t touch the chocolate!');
+    later(() => { if (S.step === 'brew' && S.adds.length < FULL) $('banner').hidden = true; }, 4000);   // get it out of the way of the falling stuff
   }
   function spawn(){
-    const choc = S.adds.length > 0 && Math.random() < .18;
+    const choc = Math.random() < .3;
     const kind = choc ? 6 : Math.floor(Math.random()*6);
     const size = choc ? 96 : 84 + Math.random()*16;
-    items.push({ kind, x: 110 + Math.random()*(W - 470), y: -60, vy: (95 + Math.random()*70) * S.speed, sway: Math.random()*6.28, rot: (Math.random()-.5)*.6, vr:(Math.random()-.5)*1.5, size, t:0 });
+    items.push({ kind, x: 110 + Math.random()*(W - 470), y: -60, vy: (165 + Math.random()*110) * S.speed, sway: Math.random()*6.28, rot: (Math.random()-.5)*.6, vr:(Math.random()-.5)*1.5, size, t:0 });
   }
   function grab(it){
     if (it.kind === 6) {
       sfx('gloop');
       for (let k = 0; k < 22; k++) bits.push({ x:it.x, y:it.y, vx:(Math.random()-.5)*600, vy:-Math.random()*420, r:6 + Math.random()*10, life:1, c: k % 3 ? CHOC : '#8B5534' });
       floatWord('CHOCOLATE!', '#8B5534', it.x, it.y - 40);
-      if (S.adds.length) { S.adds.pop(); updateFlask(); }
+      if (S.adds.length) {
+        S.adds.pop(); updateFlask();
+        const m = flaskMouth();
+        floatWord('-1 scoop', '#E5484D', m.x, m.y + 60);
+        $('flaskBox').animate([{ transform:'translateX(0)' }, { transform:'translateX(-12px) rotate(-3deg)' }, { transform:'translateX(12px) rotate(3deg)' }, { transform:'translateX(-8px)' }, { transform:'translateX(0)' }], { duration:450 });
+        $('flaskBox').animate([{ background:'#C9A27A' }, { background:'rgba(255,255,255,.88)' }], { duration:900, easing:'ease-out' });
+      }
       return;
     }
     const m = flaskMouth();
@@ -689,6 +697,16 @@
   }
   function setArmed(on){ S.armed = on; $('tell').classList.toggle('on', on); }
 
+  function label(txt, x, y, bad, fade){
+    g.save(); g.globalAlpha = fade !== undefined ? Math.max(0, fade) : 1;
+    g.font = '900 19px "Nunito Sans", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const w = g.measureText(txt).width + 18, h = 28;
+    g.fillStyle = bad ? '#E5484D' : '#FFFFFF'; g.strokeStyle = '#3B2116'; g.lineWidth = 3;
+    g.beginPath(); g.roundRect(x - w/2, y, w, h, 14); g.fill(); g.stroke();
+    g.fillStyle = bad ? '#FFFFFF' : '#3B2116'; g.fillText(txt, x, y + h/2 + 1);
+    g.restore();
+  }
+
   /* ---------- main loop ---------- */
   const cv = $('fx'), g = cv.getContext('2d');
   let last = performance.now();
@@ -701,7 +719,7 @@
     const pts = grabPoints();
     if (S.step === 'brew' && !S.paused && S.adds.length < FULL) {
       spawnIn -= dt;
-      if (spawnIn <= 0) { spawn(); spawnIn = (950 + Math.random()*500) / S.speed; }
+      if (spawnIn <= 0) { spawn(); spawnIn = (620 + Math.random()*420) / S.speed; }
     }
     // falling items
     for (let i = items.length - 1; i >= 0; i--) {
@@ -717,6 +735,7 @@
       if (it.kind === 6) { g.shadowColor = 'rgba(229,72,77,.9)'; g.shadowBlur = 18; }
       g.drawImage(SPRITES[it.kind], -it.size/2, -it.size/2, it.size, it.size);
       g.restore();
+      label(it.kind === 6 ? 'CHOCOLATE' : ING[it.kind].name, x, it.y + it.size/2 + 4, it.kind === 6, it.fade);
     }
     // grabbed items flying to the flask
     for (let i = flyers.length - 1; i >= 0; i--) {
@@ -774,7 +793,7 @@
     else if (e.code === 'KeyT') setArmed(!S.armed);
     else if (e.code === 'KeyR') { if (S.step === 'cert') readCert(); }
     else if (e.code === 'Space') { e.preventDefault(); S.paused = !S.paused; }
-    else if (e.key === '-') S.speed = Math.max(.5, S.speed - .15);
+    else if (e.key === '-') S.speed = Math.max(.4, S.speed - .15);
     else if (e.key === '=' || e.key === '+') S.speed = Math.min(2, S.speed + .15);
   });
 
